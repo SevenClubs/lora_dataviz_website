@@ -1,0 +1,281 @@
+metric,dimension,industry,group,value,sd,n
+productivity,education,Education,Bachelor,10.24,15.96,83
+productivity,education,Education,High School,11.06,17.1,68
+productivity,education,Education,Master,8.77,17.33,66
+productivity,education,Education,PhD,9.91,16.53,76
+productivity,education,Finance,Bachelor,7.67,15.25,73
+productivity,education,Finance,High School,9.93,16.55,76
+productivity,education,Finance,Master,8.64,17.43,81
+productivity,education,Finance,PhD,12.22,16.74,70
+productivity,education,Healthcare,Bachelor,8.07,17.85,73
+productivity,education,Healthcare,High School,10.64,17.55,63
+productivity,education,Healthcare,Master,9.47,17.05,77
+productivity,education,Healthcare,PhD,9.2,17.54,57
+productivity,education,IT,Bachelor,9.11,17.3,66
+productivity,education,IT,High School,9.33,18.84,87
+productivity,education,IT,Master,10.24,17.43,79
+productivity,education,IT,PhD,7.25,18.18,66
+productivity,education,Manufacturing,Bachelor,9.63,17.33,85
+productivity,education,Manufacturing,High School,14.55,17.36,78
+productivity,education,Manufacturing,Master,11.96,18.69,65
+productivity,education,Manufacturing,PhD,6.34,17.4,67
+productivity,education,Marketing,Bachelor,9.57,17.87,82
+productivity,education,Marketing,High School,7.71,17.93,66
+productivity,education,Marketing,Master,12.68,15.81,69
+productivity,education,Marketing,PhD,11.65,14.92,56
+productivity,education,Retail,Bachelor,9.15,16.77,67
+productivity,education,Retail,High School,12.45,17.69,59
+productivity,education,Retail,Master,10.24,16.55,71
+productivity,education,Retail,PhD,6.8,17.78,74
+productivity,adoption,Education,High,10.91,16.22,106
+productivity,adoption,Education,Low,6.35,15.68,80
+productivity,adoption,Education,Medium,11.87,17.41,107
+productivity,adoption,Finance,High,12.93,15.83,104
+productivity,adoption,Finance,Low,7.64,16.22,100
+productivity,adoption,Finance,Medium,7.93,17.2,96
+productivity,adoption,Healthcare,High,8.99,16.7,113
+productivity,adoption,Healthcare,Low,7.39,17.45,71
+productivity,adoption,Healthcare,Medium,11.3,18.28,86
+productivity,adoption,IT,High,11.21,18.16,94
+productivity,adoption,IT,Low,6.29,18.09,106
+productivity,adoption,IT,Medium,10.0,17.33,98
+productivity,adoption,Manufacturing,High,12.39,17.79,91
+productivity,adoption,Manufacturing,Low,9.97,18.25,94
+productivity,adoption,Manufacturing,Medium,9.92,17.55,110
+productivity,adoption,Marketing,High,10.79,16.91,97
+productivity,adoption,Marketing,Low,9.47,16.75,81
+productivity,adoption,Marketing,Medium,10.6,16.95,95
+productivity,adoption,Retail,High,9.75,17.73,100
+productivity,adoption,Retail,Low,9.26,17.63,86
+productivity,adoption,Retail,Medium,9.49,16.37,85
+productivity,risk,Education,High,11.41,15.77,112
+productivity,risk,Education,Low,11.09,16.98,102
+productivity,risk,Education,Medium,6.64,17.06,79
+productivity,risk,Finance,High,9.23,15.99,103
+productivity,risk,Finance,Low,10.59,17.62,90
+productivity,risk,Finance,Medium,9.02,16.23,107
+productivity,risk,Healthcare,High,10.75,16.5,80
+productivity,risk,Healthcare,Low,7.59,16.98,97
+productivity,risk,Healthcare,Medium,9.85,18.62,93
+productivity,risk,IT,High,9.78,17.67,96
+productivity,risk,IT,Low,8.9,18.37,88
+productivity,risk,IT,Medium,8.58,17.95,114
+productivity,risk,Manufacturing,High,9.18,17.17,98
+productivity,risk,Manufacturing,Low,11.06,18.87,111
+productivity,risk,Manufacturing,Medium,11.96,17.25,86
+productivity,risk,Marketing,High,8.26,17.87,101
+productivity,risk,Marketing,Low,10.86,16.99,75
+productivity,risk,Marketing,Medium,12.08,15.45,97
+productivity,risk,Retail,High,9.75,17.6,92
+productivity,risk,Retail,Low,9.7,15.98,87
+productivity,risk,Retail,Medium,9.1,18.12,92
+salary,education,Education,Bachelor,4.71,11.82,83
+salary,education,Education,High School,7.38,13.37,68
+salary,education,Education,Master,4.44,13.98,66
+salary,education,Education,PhD,7.77,11.91,76
+salary,education,Finance,Bachelor,6.32,14.98,73
+salary,education,Finance,High School,4.77,11.65,76
+salary,education,Finance,Master,4.3,12.91,81
+salary,education,Finance,PhD,5.68,10.3,70
+salary,education,Healthcare,Bachelor,5.36,13.28,73
+salary,education,Healthcare,High School,7.7,13.91,63
+salary,education,Healthcare,Master,8.87,13.37,77
+salary,education,Healthcare,PhD,8.59,13.29,57
+salary,education,IT,Bachelor,7.5,11.69,66
+salary,education,IT,High School,6.54,11.86,87
+salary,education,IT,Master,6.82,13.1,79
+salary,education,IT,PhD,3.82,11.92,66
+salary,education,Manufacturing,Bachelor,4.32,9.65,85
+salary,education,Manufacturing,High School,4.95,12.31,78
+salary,education,Manufacturing,Master,6.87,10.41,65
+salary,education,Manufacturing,PhD,2.77,9.2,67
+salary,education,Marketing,Bachelor,6.68,12.3,82
+salary,education,Marketing,High School,6.56,10.46,66
+salary,education,Marketing,Master,4.16,11.93,69
+salary,education,Marketing,PhD,7.0,12.38,56
+salary,education,Retail,Bachelor,7.85,10.8,67
+salary,education,Retail,High School,7.27,13.71,59
+salary,education,Retail,Master,5.33,12.41,71
+salary,education,Retail,PhD,6.23,13.2,74
+salary,adoption,Education,High,9.4,18.38,106
+salary,adoption,Education,Low,2.39,4.08,80
+salary,adoption,Education,Medium,5.5,8.87,107
+salary,adoption,Finance,High,9.12,18.64,104
+salary,adoption,Finance,Low,2.37,4.54,100
+salary,adoption,Finance,Medium,4.0,8.48,96
+salary,adoption,Healthcare,High,12.07,17.89,113
+salary,adoption,Healthcare,Low,3.35,4.31,71
+salary,adoption,Healthcare,Medium,5.22,9.4,86
+salary,adoption,IT,High,12.2,17.85,94
+salary,adoption,IT,Low,2.34,4.05,106
+salary,adoption,IT,Medium,4.7,8.84,98
+salary,adoption,Manufacturing,High,7.98,16.4,91
+salary,adoption,Manufacturing,Low,2.61,4.37,94
+salary,adoption,Manufacturing,Medium,3.77,6.85,110
+salary,adoption,Marketing,High,10.32,16.83,97
+salary,adoption,Marketing,Low,2.69,3.77,81
+salary,adoption,Marketing,Medium,4.64,8.38,95
+salary,adoption,Retail,High,11.57,17.35,100
+salary,adoption,Retail,Low,2.15,4.18,86
+salary,adoption,Retail,Medium,5.34,8.98,85
+salary,risk,Education,High,6.43,13.01,112
+salary,risk,Education,Low,5.97,12.58,102
+salary,risk,Education,Medium,5.67,12.72,79
+salary,risk,Finance,High,5.32,12.95,103
+salary,risk,Finance,Low,5.91,12.95,90
+salary,risk,Finance,Medium,4.58,11.92,107
+salary,risk,Healthcare,High,6.9,13.75,80
+salary,risk,Healthcare,Low,7.87,13.3,97
+salary,risk,Healthcare,Medium,7.9,13.47,93
+salary,risk,IT,High,7.35,12.14,96
+salary,risk,IT,Low,4.12,11.12,88
+salary,risk,IT,Medium,6.91,12.89,114
+salary,risk,Manufacturing,High,5.46,10.79,98
+salary,risk,Manufacturing,Low,3.13,10.26,111
+salary,risk,Manufacturing,Medium,5.85,10.43,86
+salary,risk,Marketing,High,5.19,11.34,101
+salary,risk,Marketing,Low,6.61,13.26,75
+salary,risk,Marketing,Medium,6.6,11.09,97
+salary,risk,Retail,High,5.22,12.06,92
+salary,risk,Retail,Low,7.09,12.85,87
+salary,risk,Retail,Medium,7.59,12.68,92
+affected,education,Education,Bachelor,48.19,50.27,83
+affected,education,Education,High School,29.41,45.9,68
+affected,education,Education,Master,42.42,49.8,66
+affected,education,Education,PhD,38.16,48.9,76
+affected,education,Finance,Bachelor,53.42,50.23,73
+affected,education,Finance,High School,43.42,49.89,76
+affected,education,Finance,Master,49.38,50.31,81
+affected,education,Finance,PhD,47.14,50.28,70
+affected,education,Healthcare,Bachelor,46.58,50.23,73
+affected,education,Healthcare,High School,36.51,48.53,63
+affected,education,Healthcare,Master,42.86,49.81,77
+affected,education,Healthcare,PhD,57.89,49.81,57
+affected,education,IT,Bachelor,50.0,50.38,66
+affected,education,IT,High School,49.43,50.29,87
+affected,education,IT,Master,48.1,50.28,79
+affected,education,IT,PhD,57.58,49.8,66
+affected,education,Manufacturing,Bachelor,36.47,48.42,85
+affected,education,Manufacturing,High School,34.62,47.88,78
+affected,education,Manufacturing,Master,41.54,49.66,65
+affected,education,Manufacturing,PhD,38.81,49.1,67
+affected,education,Marketing,Bachelor,51.22,50.29,82
+affected,education,Marketing,High School,46.97,50.29,66
+affected,education,Marketing,Master,50.72,50.36,69
+affected,education,Marketing,PhD,46.43,50.32,56
+affected,education,Retail,Bachelor,43.28,49.92,67
+affected,education,Retail,High School,44.07,50.07,59
+affected,education,Retail,Master,49.3,50.35,71
+affected,education,Retail,PhD,47.3,50.27,74
+affected,adoption,Education,High,64.15,48.18,106
+affected,adoption,Education,Low,26.25,44.28,80
+affected,adoption,Education,Medium,26.17,44.16,107
+affected,adoption,Finance,High,66.35,47.48,104
+affected,adoption,Finance,Low,44.0,49.89,100
+affected,adoption,Finance,Medium,33.33,47.39,96
+affected,adoption,Healthcare,High,61.06,48.98,113
+affected,adoption,Healthcare,Low,35.21,48.1,71
+affected,adoption,Healthcare,Medium,33.72,47.55,86
+affected,adoption,IT,High,79.79,40.37,94
+affected,adoption,IT,Low,38.68,48.93,106
+affected,adoption,IT,Medium,36.73,48.46,98
+affected,adoption,Manufacturing,High,63.74,48.34,91
+affected,adoption,Manufacturing,Low,24.47,43.22,94
+affected,adoption,Manufacturing,Medium,27.27,44.74,110
+affected,adoption,Marketing,High,74.23,43.97,97
+affected,adoption,Marketing,Low,38.27,48.91,81
+affected,adoption,Marketing,Medium,32.63,47.14,95
+affected,adoption,Retail,High,68.0,46.88,100
+affected,adoption,Retail,Low,38.37,48.91,86
+affected,adoption,Retail,Medium,28.24,45.28,85
+affected,risk,Education,High,33.93,47.56,112
+affected,risk,Education,Low,0.0,0.0,102
+affected,risk,Education,Medium,100.0,0.0,79
+affected,risk,Finance,High,36.89,48.49,103
+affected,risk,Finance,Low,0.0,0.0,90
+affected,risk,Finance,Medium,100.0,0.0,107
+affected,risk,Healthcare,High,37.5,48.72,80
+affected,risk,Healthcare,Low,0.0,0.0,97
+affected,risk,Healthcare,Medium,100.0,0.0,93
+affected,risk,IT,High,39.58,49.16,96
+affected,risk,IT,Low,0.0,0.0,88
+affected,risk,IT,Medium,100.0,0.0,114
+affected,risk,Manufacturing,High,25.51,43.82,98
+affected,risk,Manufacturing,Low,0.0,0.0,111
+affected,risk,Manufacturing,Medium,100.0,0.0,86
+affected,risk,Marketing,High,36.63,48.42,101
+affected,risk,Marketing,Low,0.0,0.0,75
+affected,risk,Marketing,Medium,100.0,0.0,97
+affected,risk,Retail,High,35.87,48.22,92
+affected,risk,Retail,Low,0.0,0.0,87
+affected,risk,Retail,Medium,100.0,0.0,92
+satisfaction,education,Education,Bachelor,6.02,2.11,83
+satisfaction,education,Education,High School,5.74,1.97,68
+satisfaction,education,Education,Master,6.32,2.15,66
+satisfaction,education,Education,PhD,6.05,2.02,76
+satisfaction,education,Finance,Bachelor,6.0,1.81,73
+satisfaction,education,Finance,High School,5.89,1.85,76
+satisfaction,education,Finance,Master,5.86,2.14,81
+satisfaction,education,Finance,PhD,5.94,2.04,70
+satisfaction,education,Healthcare,Bachelor,5.89,1.97,73
+satisfaction,education,Healthcare,High School,5.98,2.21,63
+satisfaction,education,Healthcare,Master,6.17,2.15,77
+satisfaction,education,Healthcare,PhD,6.19,1.81,57
+satisfaction,education,IT,Bachelor,5.94,1.98,66
+satisfaction,education,IT,High School,5.9,2.02,87
+satisfaction,education,IT,Master,6.24,2.11,79
+satisfaction,education,IT,PhD,5.95,2.01,66
+satisfaction,education,Manufacturing,Bachelor,5.94,1.91,85
+satisfaction,education,Manufacturing,High School,6.19,2.05,78
+satisfaction,education,Manufacturing,Master,6.18,1.92,65
+satisfaction,education,Manufacturing,PhD,5.87,2.0,67
+satisfaction,education,Marketing,Bachelor,6.05,2.07,82
+satisfaction,education,Marketing,High School,6.2,1.88,66
+satisfaction,education,Marketing,Master,5.93,1.81,69
+satisfaction,education,Marketing,PhD,6.14,1.98,56
+satisfaction,education,Retail,Bachelor,6.12,2.05,67
+satisfaction,education,Retail,High School,5.88,2.03,59
+satisfaction,education,Retail,Master,6.0,2.07,71
+satisfaction,education,Retail,PhD,6.04,2.14,74
+satisfaction,adoption,Education,High,6.22,2.17,106
+satisfaction,adoption,Education,Low,6.12,2.04,80
+satisfaction,adoption,Education,Medium,5.78,1.96,107
+satisfaction,adoption,Finance,High,5.86,2.01,104
+satisfaction,adoption,Finance,Low,5.89,1.91,100
+satisfaction,adoption,Finance,Medium,6.03,1.98,96
+satisfaction,adoption,Healthcare,High,6.08,2.08,113
+satisfaction,adoption,Healthcare,Low,6.11,2.07,71
+satisfaction,adoption,Healthcare,Medium,5.98,1.98,86
+satisfaction,adoption,IT,High,6.37,2.11,94
+satisfaction,adoption,IT,Low,5.81,1.89,106
+satisfaction,adoption,IT,Medium,5.88,2.07,98
+satisfaction,adoption,Manufacturing,High,5.98,2.11,91
+satisfaction,adoption,Manufacturing,Low,6.18,2.01,94
+satisfaction,adoption,Manufacturing,Medium,5.98,1.81,110
+satisfaction,adoption,Marketing,High,5.95,1.87,97
+satisfaction,adoption,Marketing,Low,6.11,1.9,81
+satisfaction,adoption,Marketing,Medium,6.17,2.04,95
+satisfaction,adoption,Retail,High,5.76,1.95,100
+satisfaction,adoption,Retail,Low,6.19,2.17,86
+satisfaction,adoption,Retail,Medium,6.14,2.08,85
+satisfaction,risk,Education,High,5.94,2.12,112
+satisfaction,risk,Education,Low,5.96,1.89,102
+satisfaction,risk,Education,Medium,6.25,2.2,79
+satisfaction,risk,Finance,High,5.95,1.97,103
+satisfaction,risk,Finance,Low,5.91,1.98,90
+satisfaction,risk,Finance,Medium,5.91,1.95,107
+satisfaction,risk,Healthcare,High,5.98,2.12,80
+satisfaction,risk,Healthcare,Low,6.21,2.11,97
+satisfaction,risk,Healthcare,Medium,5.97,1.9,93
+satisfaction,risk,IT,High,6.26,2.04,96
+satisfaction,risk,IT,Low,6.1,2.0,88
+satisfaction,risk,IT,Medium,5.73,2.03,114
+satisfaction,risk,Manufacturing,High,6.16,2.03,98
+satisfaction,risk,Manufacturing,Low,6.0,2.01,111
+satisfaction,risk,Manufacturing,Medium,5.97,1.84,86
+satisfaction,risk,Marketing,High,5.93,2.06,101
+satisfaction,risk,Marketing,Low,6.01,1.83,75
+satisfaction,risk,Marketing,Medium,6.27,1.88,97
+satisfaction,risk,Retail,High,6.0,2.05,92
+satisfaction,risk,Retail,Low,6.14,2.02,87
+satisfaction,risk,Retail,Medium,5.91,2.14,92
