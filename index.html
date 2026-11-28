@@ -1,87 +1,133 @@
 <!DOCTYPE html>
 <html lang="en">
+<head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A data-driven exploration of AI adoption, productivity and automation risk across industries.">
   <title>Can AI replace human?</title>
- <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500&amp;family=Roboto+Slab:wght@500;700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style.css">
-<style> /* set the CSS */
- 
-
-.bar { fill: steelblue; }
-
-</style>
+  <link rel="stylesheet" href="style/style.css">
+  <script src="https://d3js.org/d3.v7.min.js"></script>
+</head>
 <body>
-  <header class="site-header">
-    <div class="inner">
+  <header class="hero">
+    <div class="hero-upper">
+      <img class="hero-logo" src="img/logo_orizzontale_WHITE.svg" alt="Logo of the Università di Genova">
+    </div>
+    <div class="hero-inner">
+      <p class="eyebrow">DATA VISUALISATION PROJECT</p>
       <h1>Can AI replace human?</h1>
-      <h2>Comparison of categories</h2>
-      <p class="subtitle">Team Lora: Lorenzo Aliotta, Chiara Repetti and Komal Anjum</p>
-      <nav class="site-nav" aria-label="Main">
-        <ul>
-          <li><a href="index.html">About the project</a></li>
-          <li><a href="heat_map.html" aria-current="page">Heat MAP</a></li>
-        </ul>
-      </nav>
+      <p class="hero-subtitle">Exploring the impact of artificial intelligence on work, creativity and human contribution.</p>
+      <a class="scroll-link" href="#analysis">Explore the data <span aria-hidden="true"></span></a>
     </div>
   </header>
 
-<!-- load the d3.js library -->     
-<script src="https://d3js.org/d3.v6.min.js"></script>
-<script>
+  <main>
+    <section class="intro section-shell" aria-labelledby="intro-title">
+      <p class="section-kicker">01 / Introduction</p>
+      <h2 id="intro-title">A changing relationship between people and technology</h2>
+      <p class="intro-copy">
+        Artificial intelligence is changing how tasks are performed across industries.
+        This project aims to study if it is true that human workers are at risk of being
+        replaced by the new technologies and to understand what job positions are more 
+        threatened.
+      </p>
+      <p class="method-note">
+        The charts describe the datasets that have been chosen for the task and they offer 
+        context about AI and work. These datasets have been found online from public 
+        repositories and academic research. Our scientific approach focuses on the messages
+        that the data analysis has provided and how data visualization can assist in
+        communicating the results.
+      </p>
+    </section>
 
-// Set graph margins and dimensions
-var margin = {top: 20, right: 20, bottom: 30, left: 40},
-    width = 960 - margin.left - margin.right,
-    height = 500 - margin.top - margin.bottom;
+    <section id="analysis" class="analysis-section">
+      <div class="section-shell section-heading">
+        <p class="section-kicker">02 / Comparing categories</p>
+        <h2>The impact of AI across industries</h2>
+        <p>Five views of job loss, salary, productivity, job exposure and job status.</p>
+      </div>
 
-// Set ranges
-var x = d3.scaleBand()
-          .range([0, width])
-          .padding(0.1);
-var y = d3.scaleLinear()
-          .range([height, 0]);
-var svg = d3.select("body").append("svg")
-    .attr("width", width + margin.left + margin.right)
-    .attr("height", height + margin.top + margin.bottom)
-  .append("g")
-    .attr("transform", 
-          "translate(" + margin.left + "," + margin.top + ")");
+      <div class="chart-grid">
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">01 - Bar chart</p>
+            <h3>Industrial jobs are more affected than service ones</h3>
+            <p>The plot shows the mean percentage of job loss due to AI by industry. 
+              The manufacturing and automotive industries are the most affected, showing
+              that repetitive tasks can be more easily replaced by an autonomous machine.
+              It's also true that also the other industries suffer from job loss percentages 
+              higher than 20%, so many jobs across all fields may be affected by the risk.</p>
+          </div>
+          <div id="bar-chart" class="chart" role="img" aria-label="Bar chart showing mean job loss due to AI by industry"></div>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/atharvasoundankar/impact-of-ai-on-digital-media-2020-2025">Kaggle - Impact of AI on Digital Media (2020-2025)</a></p>
+        </article>
 
-// Get data
-d3.csv("data/mean_job_loss_per_industry.csv").then(function(data) {
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">02 - Grouped bar chart</p>
+            <h3>The more AI we use, the more salaries tend to raise</h3>
+            <p>The plot shows the average salary changes after AI by industry, comparing low, 
+              medium and high AI adoption levels. It's notable to see that overall the industries
+              that declared to take advantage more heavily of AI tools have shown a significant
+              economical benefit for the workers across all the industries. It's not clear, however, 
+              how this information is correlated to the job losses shown above.</p>
+          </div>
+          <div id="grouped-chart" class="chart" role="img" aria-label="Grouped bar chart comparing salary change by industry and AI adoption level"></div>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/sumeakash/ai-impact-on-job-sector">Kaggle - AI Impact on Job Sector</a> - might be synthetic data!</p>
+        </article>
 
-  // Format data
-  data.forEach(function(d) {
-    d.loss_percentage = +d.loss_percentage;
-  });
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">03 - Heatmap</p>
+            <h3>AI improves overall productivity</h3>
+            <p>Average productivity change reported by enterprises adopting generative AI, by industry 
+              and country. Colours are scaled to the observed range, so small differences look larger; 
+              in fact all the industries across all the countries show an improvement between 17% and 19%.</p>
+          </div>
+          <div id="heatmap" class="chart" role="img" aria-label="Heatmap of productivity change by industry and country"></div>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/sumeakash/ai-impact-on-job-sector">Kaggle - AI Impact on Job Sector</a> - might be synthetic data!</p>
+        </article>
 
-  // Scale the range of the data in the domains
-  x.domain(data.map(function(d) { return d.industry; }));
-  y.domain([0, d3.max(data, function(d) { return d.loss_percentage; })]);
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">04 - 100% stacked bar chart</p>
+            <h3>Placeholder</h3>
+            <p>Placeholder</p>
+          </div>
+          <div id="stacked-chart" class="chart" role="img" aria-label="100 percent stacked bar chart of AI tools by industry"></div>
+          <p class="source-ref">Source dataset: <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08/tree/main">GitHub - GenAI exposure scores for ISCO-08 occupations (ILO–NASK Global AI Exposure Index, 2025)</a></p>
+        </article>
 
-  // Append rectangles for bar chart
-  svg.selectAll(".bar")
-      .data(data)
-    .enter().append("rect")
-      .attr("class", "bar")
-      .attr("x", function(d) { return x(d.industry); })
-      .attr("width", x.bandwidth())
-      .attr("y", function(d) { return y(d.loss_percentage); })
-      .attr("height", function(d) { return height - y(d.loss_percentage); });
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">05 - Waffle chart</p>
+            <h3>Highly automated jobs are more at risk</h3>
+            <p>Select an AI adoption level to see how 100 workers split between unchanged, modified and 
+              replaced jobs. Each icon represents about one percentage point: a person for unchanged jobs,
+              a human head on a machine body for modified jobs, and a robot for replaced jobs.</p>
+            <label class="select-label" id="adoption-level-label">Choose an AI adoption level</label>
+            <div class="glass-switch" id="adoption-switch" role="group" aria-labelledby="adoption-level-label">
+              <div class="glass-indicator" aria-hidden="true"></div>
+              <button class="glass-option" type="button" data-level="Low" aria-pressed="false">Low</button>
+              <button class="glass-option" type="button" data-level="Medium" aria-pressed="false">Medium</button>
+              <button class="glass-option active" type="button" data-level="High" aria-pressed="true">High</button>
+            </div>
+          </div>
+          <div id="waffle-chart" class="chart" role="img" aria-label="Waffle chart showing unchanged, modified and replaced jobs for the selected AI adoption level"></div>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/sumeakash/ai-impact-on-job-sector">Kaggle - AI Impact on Job Sector</a> - might be synthetic data!</p>
+        </article>
+      </div>
+    </section>
+  </main>
 
-  // Add x axis
-  svg.append("g")
-      .attr("transform", "translate(0," + height + ")")
-      .call(d3.axisBottom(x));
+  <footer class="site-footer">
+    <div class="section-shell footer-inner">
+      <p>Can AI replace human?</p>
+      <p><img src="img/logo_UniGe_WHITE.svg" alt="Logo of the Università di Genova"></p>
+      <p>Data visualisation project - D3.js</p>
+    </div>
+  </footer>
 
-  // Add y axis
-  svg.append("g")
-      .call(d3.axisLeft(y));
-
-});
-
-</script>
+  <script src="src/charts.js"></script>
 </body>
 </html>
