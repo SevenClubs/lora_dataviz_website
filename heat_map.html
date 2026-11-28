@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>How AI relates to pay, productivity and job change</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500&amp;family=Roboto+Slab:wght@500;700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="inner">
+      <h1>How AI relates to pay, productivity and job change</h1>
+      <p class="subtitle">Heatmap explorer &ndash; Team Lora</p>
+    </div>
+  </header>
+
+  <main>
+    <section id="heatmap-section">
+      <h2>How does AI relate to pay, productivity and job change?</h2>
+      <p>
+        Choose what to measure and how to group workers. The heatmap compares
+        seven industries, and the bars show the average of each row and column.
+      </p>
+
+      <div class="explorer">
+        <div class="controls">
+          <div>
+            <span class="control-label" id="metric-label">Measure</span>
+            <div class="segmented" role="group" aria-labelledby="metric-label">
+              <button type="button" data-metric="productivity" aria-pressed="true">Productivity change</button>
+              <button type="button" data-metric="salary" aria-pressed="false">Salary change</button>
+              <button type="button" data-metric="affected" aria-pressed="false">Jobs modified or replaced</button>
+              <button type="button" data-metric="satisfaction" aria-pressed="false">Job satisfaction</button>
+            </div>
+          </div>
+          <div>
+            <span class="control-label" id="dimension-label">Group workers by</span>
+            <div class="segmented" role="group" aria-labelledby="dimension-label">
+              <button type="button" data-dimension="education" aria-pressed="true">Education level</button>
+              <button type="button" data-dimension="adoption" aria-pressed="false">AI adoption level</button>
+              <button type="button" data-dimension="risk" aria-pressed="false">Automation risk</button>
+            </div>
+          </div>
+          <div class="control-actions">
+            <button type="button" id="sort-toggle" class="chip">Rows: by value</button>
+            <button type="button" id="replay" class="chip">Replay animation</button>
+            <label class="check">
+              <input type="checkbox" id="toggle-marks" checked>
+              Mark cells that stand out beyond chance
+            </label>
+          </div>
+        </div>
+
+        <figure class="chart-card">
+          <svg id="heatmap" role="img" aria-label="Heatmap of productivity change by industry and education level"></svg>
+          <figcaption>
+            Source: AI Impact on Job Sector (Kaggle), 2,000 workers in 7 industries.
+            Hover over or focus a cell for details.
+          </figcaption>
+        </figure>
+
+        <p id="readout" class="readout" aria-live="polite">Hover over or focus a cell to see its details.</p>
+
+        <div class="insight">
+          <h3>What stands out</h3>
+          <p id="insight" aria-live="polite"></p>
+        </div>
+      </div>
+
+      <h3>How to read it</h3>
+      <ul>
+        <li>Rows are industries and columns are the groups you choose; color shows the measure.</li>
+        <li>The bars above and to the right show the average of each column and row.</li>
+        <li>A white dot marks a cell that differs from the overall average by more than two standard errors. With this many cells, one or two dots are expected by chance.</li>
+        <li>Each cell covers about 55 to 90 workers, so small differences may be noise.</li>
+      </ul>
+
+      <h3>Interpretation and limits</h3>
+      <p>
+        The clearest pattern is the AI adoption level: salary change rises from
+        about 2&ndash;3% where adoption is low to about 8&ndash;12% where it is
+        high, in every industry. Industry and education show much weaker
+        differences, mostly within what chance alone would produce.
+      </p>
+      <p class="note">
+        Data note: the dataset shows signs of being synthetic. Values are
+        evenly spread, some records are unrealistic, and the share of jobs
+        modified or replaced follows fixed rules (for example, no job changes
+        at low automation risk). We use it to demonstrate the technique, not to
+        draw conclusions about real workers.
+      </p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="inner">
+      <p>Data Visualization course, University of Genoa. Team Lora.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="heatmap.js"></script>
+</body>
+</html>
