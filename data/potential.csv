@@ -1,0 +1,37 @@
+industry,ai_tool,perc
+1 - Managers,Exposed: Gradient 1,0.034129692832764506
+1 - Managers,Exposed: Gradient 2,0.16040955631399317
+1 - Managers,Minimal Exposure,0.6791808873720137
+1 - Managers,Not Exposed,0.12627986348122866
+2 - Professionals,Exposed: Gradient 1,0.03875968992248062
+2 - Professionals,Exposed: Gradient 2,0.16020671834625322
+2 - Professionals,Exposed: Gradient 3,0.18087855297157623
+2 - Professionals,Exposed: Gradient 4,0.01808785529715762
+2 - Professionals,Minimal Exposure,0.29328165374677
+2 - Professionals,Not Exposed,0.3087855297157623
+3 - Technicians and associate professionals,Exposed: Gradient 1,0.08532423208191127
+3 - Technicians and associate professionals,Exposed: Gradient 2,0.1348122866894198
+3 - Technicians and associate professionals,Exposed: Gradient 3,0.09385665529010238
+3 - Technicians and associate professionals,Exposed: Gradient 4,0.01877133105802048
+3 - Technicians and associate professionals,Minimal Exposure,0.2645051194539249
+3 - Technicians and associate professionals,Not Exposed,0.40273037542662116
+4 - Clerical support workers,Exposed: Gradient 1,0.03067484662576687
+4 - Clerical support workers,Exposed: Gradient 2,0.22085889570552147
+4 - Clerical support workers,Exposed: Gradient 3,0.43558282208588955
+4 - Clerical support workers,Exposed: Gradient 4,0.2822085889570552
+4 - Clerical support workers,Minimal Exposure,0.03067484662576687
+5 - Service and sales workers,Exposed: Gradient 1,0.07326007326007326
+5 - Service and sales workers,Exposed: Gradient 2,0.0695970695970696
+5 - Service and sales workers,Exposed: Gradient 4,0.029304029304029304
+5 - Service and sales workers,Minimal Exposure,0.23809523809523808
+5 - Service and sales workers,Not Exposed,0.5897435897435898
+"6 - Skilled agricultural, forestry and fishery workers",Not Exposed,1.0
+7 - Craft and related trades workers,Exposed: Gradient 1,0.013916500994035786
+7 - Craft and related trades workers,Minimal Exposure,0.027833001988071572
+7 - Craft and related trades workers,Not Exposed,0.9582504970178927
+"8 - Plant and machine operators, and assemblers",Exposed: Gradient 1,0.028070175438596492
+"8 - Plant and machine operators, and assemblers",Minimal Exposure,0.11929824561403508
+"8 - Plant and machine operators, and assemblers",Not Exposed,0.8526315789473684
+9 - Elementary occupations,Exposed: Gradient 1,0.06132075471698113
+9 - Elementary occupations,Minimal Exposure,0.03773584905660377
+9 - Elementary occupations,Not Exposed,0.9009433962264151

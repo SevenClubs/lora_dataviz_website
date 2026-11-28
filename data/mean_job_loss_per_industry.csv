@@ -1,11 +1,11 @@
-Industry,Job Loss Due to AI (%)
-Automotive,28.916842105263157
-Education,26.142352941176473
+industry,loss_percentage
+Automotive,28.92
+Education,26.14
 Finance,27.79
-Gaming,27.204074074074075
-Healthcare,25.579411764705885
-Legal,28.234117647058824
-Manufacturing,32.74611111111111
-Marketing,19.577894736842108
-Media,22.749032258064517
-Retail,21.846666666666664
+Gaming,27.2
+Healthcare,25.58
+Legal,28.23
+Manufacturing,32.75
+Marketing,19.58
+Media,22.75
+Retail,21.85

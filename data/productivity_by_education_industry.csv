@@ -1,0 +1,29 @@
+Education_Level,Industry,Average_Productivity_Change,Number_of_Employees
+Bachelor,Education,10.24,83
+Bachelor,Finance,7.67,73
+Bachelor,Healthcare,8.07,73
+Bachelor,IT,9.11,66
+Bachelor,Manufacturing,9.63,85
+Bachelor,Marketing,9.57,82
+Bachelor,Retail,9.15,67
+High School,Education,11.06,68
+High School,Finance,9.93,76
+High School,Healthcare,10.64,63
+High School,IT,9.33,87
+High School,Manufacturing,14.55,78
+High School,Marketing,7.71,66
+High School,Retail,12.45,59
+Master,Education,8.77,66
+Master,Finance,8.64,81
+Master,Healthcare,9.47,77
+Master,IT,10.24,79
+Master,Manufacturing,11.96,65
+Master,Marketing,12.68,69
+Master,Retail,10.24,71
+PhD,Education,9.91,76
+PhD,Finance,12.22,70
+PhD,Healthcare,9.2,57
+PhD,IT,7.25,66
+PhD,Manufacturing,6.34,67
+PhD,Marketing,11.65,56
+PhD,Retail,6.8,74
