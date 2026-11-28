@@ -1,0 +1,446 @@
+/* ===== Base ===== */
+:root {
+  --blue: #00267f;
+  --blue-dark: #001a5c;
+  --text: #222;
+  --muted: #555;
+  --line: #d8dde8;
+  --soft: #f3f5fa;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Fira Sans", sans-serif;
+  color: var(--text);
+  line-height: 1.6;
+  background: #fff;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Roboto Slab", serif;
+  line-height: 1.25;
+}
+
+a {
+  color: var(--blue);
+}
+
+a:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 2px;
+}
+
+/* ===== Header and navigation ===== */
+.site-header {
+  background: var(--blue);
+  color: #fff;
+  padding: 2.5rem 1rem 1.5rem;
+}
+
+.site-header .inner,
+main,
+.site-footer .inner {
+  max-width: 820px;
+  margin: 0 auto;
+}
+
+.site-header h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(1.9rem, 5vw, 2.8rem);
+}
+
+.subtitle {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.course {
+  margin: 0.25rem 0 0;
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+.site-nav ul {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1.25rem 0 0;
+  padding: 0;
+}
+
+.site-nav a {
+  display: inline-block;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  color: #fff;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  background: #fff;
+  color: var(--blue);
+}
+
+/* ===== Content ===== */
+main {
+  padding: 1.5rem 1rem 3rem;
+}
+
+section {
+  margin-bottom: 2.5rem;
+}
+
+section h2 {
+  border-bottom: 2px solid var(--line);
+  padding-bottom: 0.3rem;
+}
+
+.page-card {
+  background: var(--soft);
+  border-left: 5px solid var(--blue);
+  padding: 1rem 1.25rem;
+  border-radius: 4px;
+}
+
+.page-card h3 {
+  margin-top: 0;
+}
+
+.button-link {
+  display: inline-block;
+  margin-top: 0.5rem;
+  padding: 0.4rem 1rem;
+  background: var(--blue);
+  color: #fff;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.button-link:hover {
+  background: var(--blue-dark);
+}
+
+.note,
+figcaption {
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.placeholder {
+  background: var(--soft);
+  border: 1px dashed #9aa5c0;
+  padding: 1rem;
+  border-radius: 4px;
+  color: var(--muted);
+}
+
+figure {
+  margin: 1.25rem 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 1rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+/* ===== Charts (shared by all pages) ===== */
+svg {
+  width: 100%;
+  height: auto;
+}
+
+.axis text {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 13px;
+  fill: var(--text);
+}
+
+.axis line {
+  stroke: #999;
+}
+
+.bar {
+  fill: #0b7a75;
+}
+
+.bar:hover {
+  fill: #c1440e;
+}
+
+.axis .domain {
+  stroke: none;
+}
+
+/* ===== Heatmap explorer: controls ===== */
+.explorer {
+  margin: 1.25rem 0 2rem;
+}
+
+.controls {
+  display: grid;
+  gap: 0.9rem;
+  background: var(--soft);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+}
+
+.control-label {
+  display: block;
+  margin-bottom: 0.35rem;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.segmented {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.segmented button,
+.chip {
+  font: inherit;
+  font-size: 0.92rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid var(--blue);
+  border-radius: 999px;
+  background: #fff;
+  color: var(--blue);
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.segmented button:hover,
+.chip:hover {
+  background: #e6ebf7;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--blue);
+  color: #fff;
+}
+
+.segmented button:focus-visible,
+.chip:focus-visible,
+.check input:focus-visible {
+  outline: 3px solid #f0a500;
+  outline-offset: 2px;
+}
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1rem;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+
+/* ===== Heatmap explorer: chart card and summary ===== */
+.chart-card {
+  margin: 1rem 0 0.5rem;
+  padding: 0.75rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 24px rgba(0, 38, 127, 0.08);
+}
+
+.chart-card svg {
+  display: block;
+}
+
+.readout {
+  min-height: 1.6em;
+  font-weight: 500;
+}
+
+.insight {
+  padding: 0.8rem 1.1rem;
+  background: var(--soft);
+  border-left: 5px solid var(--blue);
+  border-radius: 4px;
+}
+
+.insight h3 {
+  margin: 0 0 0.3rem;
+  font-size: 1.05rem;
+}
+
+.insight p {
+  margin: 0;
+}
+
+/* ===== Heatmap explorer: SVG elements ===== */
+.cell {
+  outline: none;
+  transition: opacity 0.25s ease;
+}
+
+.cell.dimmed {
+  opacity: 0.28;
+}
+
+.cell.active rect,
+.cell:focus-visible rect {
+  stroke: var(--text);
+  stroke-width: 3;
+}
+
+.cell-label {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 15px;
+  font-weight: 500;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+
+.cell-label.light {
+  fill: #fff;
+}
+
+.cell-label.dark {
+  fill: var(--text);
+}
+
+.mark {
+  fill: #fff;
+  stroke: var(--text);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+
+.mark.visible {
+  opacity: 1;
+}
+
+.mark-key {
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.mark-key.visible {
+  opacity: 1;
+}
+
+.row-label,
+.col-label {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 14px;
+  fill: var(--text);
+}
+
+.row-label {
+  text-anchor: end;
+  dominant-baseline: middle;
+}
+
+.col-label {
+  text-anchor: middle;
+}
+
+.axis-active {
+  font-weight: 700;
+}
+
+.caption {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 12px;
+  fill: var(--muted);
+}
+
+.col-bar,
+.row-bar {
+  transition: opacity 0.25s ease;
+}
+
+.col-bar.dimmed,
+.row-bar.dimmed {
+  opacity: 0.3;
+}
+
+.col-bar rect,
+.row-bar rect {
+  fill: #8fa3d4;
+}
+
+.bar-value {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 12px;
+  fill: var(--text);
+}
+
+.row-bar .bar-value {
+  dominant-baseline: middle;
+}
+
+.legend-title {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 12px;
+  text-anchor: middle;
+  fill: var(--text);
+}
+
+.tooltip {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+
+.tooltip.visible {
+  opacity: 1;
+}
+
+.tooltip rect {
+  fill: #14213d;
+  fill-opacity: 0.96;
+}
+
+.tip-title {
+  font-family: "Roboto Slab", serif;
+  font-size: 14px;
+  font-weight: 700;
+  fill: #fff;
+}
+
+.tip-line {
+  font-family: "Fira Sans", sans-serif;
+  font-size: 13px;
+  fill: #e6ebf7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cell,
+  .col-bar,
+  .row-bar,
+  .tooltip,
+  .mark,
+  .mark-key {
+    transition: none;
+  }
+}
