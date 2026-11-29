@@ -149,7 +149,7 @@ function drawHeatmap(data) {
   legend.append("text").attr("x", 200).attr("y", 26).attr("text-anchor", "end").attr("fill", "#65778a").style("font-size", "10px").text(`${formatPct(vMax)}%`);
 }
 
-// 04. 100% stacked bar chart: distribution of AI tools within each industry.
+// 04. 100% stacked bar chart: exposure to job replacement by AI per profession.
 const TOOL_COLORS = [palette.navy, palette.blue, palette.teal, palette.lightBlue, palette.gold, palette.slate];
 
 function drawStackedChart(rows) {
@@ -158,14 +158,14 @@ function drawStackedChart(rows) {
   const width = chartWidth(node), height = 440;
   const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
   const g = makeSvg("#stacked-chart", width, height, margin);
-  const keys = [...new Set(rows.map(d => d.ai_tool))];
-  const industries = [...new Set(rows.map(d => d.industry))].sort();
-  // Long format (industry, tool, perc) -> one row per industry, rescaled so each bar is exactly 100%.
-  const data = industries.map(industry => {
-    const items = rows.filter(r => r.industry === industry);
+  const keys = [...new Set(rows.map(d => d.exposure))];
+  const industries = [...new Set(rows.map(d => d.profession))].sort();
+  
+  const data = industries.map(profession => {
+    const items = rows.filter(r => r.profession === profession);
     const total = d3.sum(items, r => r.perc);
-    const row = { Industry: industry };
-    items.forEach(r => { row[r.ai_tool] = r.perc / total * 100; });
+    const row = { Profession: profession };
+    items.forEach(r => { row[r.exposure] = r.perc / total * 100; });
     return row;
   });
   const x = d3.scaleBand().domain(industries).range([0, innerW]).padding(.2);
@@ -174,11 +174,11 @@ function drawStackedChart(rows) {
   const series = d3.stack().keys(keys)(data);
   g.selectAll(".series").data(series).join("g").attr("class", "series")
     .attr("fill", (d, i) => TOOL_COLORS[i % TOOL_COLORS.length])
-    .selectAll("rect").data(d => d.map(v => ({ ...v, key: d.key, industry: v.data.Industry })))
-    .join("rect").attr("x", d => x(d.industry)).attr("y", d => y(d[1]))
-    .attr("height", d => y(d[0]) - y(d[1])).attr("width", x.bandwidth())
+    .selectAll("rect").data(d => d.map(v => ({ ...v, key: d.key, profession: v.data.Profession })))
+    .join("rect").attr("x", d => x(d.profession)).attr("y", d => y(d[1]))
+    .attr("height", d => isNaN(y(d[0]) - y(d[1])) ? 0 : y(d[0]) - y(d[1])).attr("width", x.bandwidth())
     .attr("stroke", "#fff").attr("stroke-width", 1)
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.industry}</strong><br>${d.key}: ${formatPct(d[1] - d[0])}%`))
+    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.profession}</strong><br>${d.key}: ${formatPct(d[1] - d[0])}%`))
     .on("mouseleave", hideTooltip);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x).tickSize(0))
@@ -287,8 +287,8 @@ loadChart("#heatmap", "productivity_by_industry_country.csv", null,
     .map(k => ({ Industry: r.Industry, Country: k, Value: +r[k] })))));
 
 // 04. 100% stacked bar chart
-loadChart("#stacked-chart", "potential.csv",
-  d => ({ industry: d.industry, ai_tool: d.ai_tool, perc: +d.perc }),
+loadChart("#stacked-chart", "profession_exposure.csv",
+  d => ({ profession: d.profession, exposure: d.exposure, perc: +d.percentage }),
   drawStackedChart);
 
 // 05. Waffle chart (with the adoption-level menu)
