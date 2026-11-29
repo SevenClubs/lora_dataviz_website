@@ -39,27 +39,76 @@ function showTooltip(event, html) {
   let top = event.pageY - h - 16;
   if (top < window.scrollY + 8) top = event.pageY + 20;
   tooltip.style("left", left + "px").style("top", top + "px");
+  tooltipScrollY = window.scrollY;
 }
 function hideTooltip() { tooltip.style("opacity", 0); }
 
+// Version stamp + optional on-screen log. Open the page with ?debug=1 on a phone
+// (for example index.html?debug=1) to check that this file is the one being loaded
+// and to see which touch events reach the charts.
+const CHARTS_VERSION = "mobile-3";
+const DEBUG = new URLSearchParams(location.search).has("debug");
+const debugLines = [];
+function debugLog(message) {
+  if (!DEBUG) return;
+  debugLines.push(message);
+  if (debugLines.length > 7) debugLines.shift();
+  let box = document.querySelector("#chart-debug");
+  if (!box) {
+    box = document.createElement("pre");
+    box.id = "chart-debug";
+    box.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;margin:0;padding:6px 8px;" +
+      "font:11px/1.35 monospace;color:#fff;background:rgba(16,42,67,.92);pointer-events:none;white-space:pre-wrap";
+    document.body.appendChild(box);
+  }
+  box.textContent = debugLines.join("\n");
+}
+debugLog(`charts.js ${CHARTS_VERSION} loaded`);
+
 // Mouse: tooltip follows the pointer. Touch: tap an element to open it,
 // tap anywhere else (or scroll) to close it.
+// Three touch paths are listened to (pointerup, click, touchend) because mobile
+// browsers differ; opening the same tooltip twice is harmless.
 function addTooltip(selection, htmlFor) {
+  let touchStart = null;
+  const open = (event, d, source, point) => {
+    debugLog(`${source} -> tooltip`);
+    showTooltip(point || event, htmlFor(d));
+  };
   selection.classed("tip-target", true)
     .on("pointerenter pointermove", (event, d) => {
       if (event.pointerType === "touch") return;
       showTooltip(event, htmlFor(d));
     })
     .on("pointerleave", event => { if (event.pointerType !== "touch") hideTooltip(); })
+    .on("pointerup", (event, d) => {
+      if (event.pointerType === "mouse") return;
+      open(event, d, `pointerup(${event.pointerType})`);
+    })
     .on("click", (event, d) => {
       if (event.pointerType === "mouse") return;
-      showTooltip(event, htmlFor(d));
+      open(event, d, "click");
+    })
+    .on("touchstart", event => {
+      const t = event.touches[0];
+      touchStart = t ? { x: t.pageX, y: t.pageY } : null;
+    }, { passive: true })
+    .on("touchend", (event, d) => {
+      const t = event.changedTouches && event.changedTouches[0];
+      // Ignore the end of a swipe/scroll: only a (nearly) stationary touch is a tap.
+      if (!t || !touchStart || Math.hypot(t.pageX - touchStart.x, t.pageY - touchStart.y) > 10) return;
+      open(event, d, "touchend", { pageX: t.pageX, pageY: t.pageY });
     });
 }
 document.addEventListener("pointerdown", event => {
   if (!event.target.closest || !event.target.closest(".tip-target")) hideTooltip();
 });
-window.addEventListener("scroll", hideTooltip, { passive: true });
+// Close the tooltip when the page is really scrolled, but ignore the tiny scroll
+// events mobile browsers fire right after a tap (they would close it immediately).
+let tooltipScrollY = 0;
+window.addEventListener("scroll", () => {
+  if (Math.abs(window.scrollY - tooltipScrollY) > 15) hideTooltip();
+}, { passive: true });
 
 function chartWidth(node, fallback = 900) {
   return Math.max(260, Math.min(node.clientWidth || fallback, 1000));
