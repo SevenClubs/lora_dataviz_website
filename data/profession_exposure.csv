@@ -1,0 +1,37 @@
+,profession,exposure,percentage
+26,Agricultural workers,Not exposed,1.0
+20,Clerical support,Minimal exposure,0.03067484662576687
+16,Clerical support,Low exposure,0.03067484662576687
+17,Clerical support,Medium exposure,0.22085889570552147
+18,Clerical support,High exposure,0.43558282208588955
+19,Clerical support,Extreme exposure,0.2822085889570552
+29,Craft and trades,Not exposed,0.9582504970178927
+28,Craft and trades,Minimal exposure,0.027833001988071572
+27,Craft and trades,Low exposure,0.013916500994035786
+35,Elementary occupations,Not exposed,0.9009433962264151
+34,Elementary occupations,Minimal exposure,0.03773584905660377
+33,Elementary occupations,Low exposure,0.06132075471698113
+3,Managers,Not exposed,0.12627986348122866
+2,Managers,Minimal exposure,0.6791808873720137
+0,Managers,Low exposure,0.034129692832764506
+1,Managers,Medium exposure,0.16040955631399317
+32,"Operators, assemblers",Not exposed,0.8526315789473684
+31,"Operators, assemblers",Minimal exposure,0.11929824561403508
+30,"Operators, assemblers",Low exposure,0.028070175438596492
+9,Professionals,Not exposed,0.3087855297157623
+8,Professionals,Minimal exposure,0.29328165374677
+4,Professionals,Low exposure,0.03875968992248062
+5,Professionals,Medium exposure,0.16020671834625322
+6,Professionals,High exposure,0.18087855297157623
+7,Professionals,Extreme exposure,0.01808785529715762
+25,Service and sales,Not exposed,0.5897435897435898
+24,Service and sales,Minimal exposure,0.23809523809523808
+21,Service and sales,Low exposure,0.07326007326007326
+22,Service and sales,Medium exposure,0.0695970695970696
+23,Service and sales,Extreme exposure,0.029304029304029304
+15,Technicians,Not exposed,0.40273037542662116
+14,Technicians,Minimal exposure,0.2645051194539249
+10,Technicians,Low exposure,0.08532423208191127
+11,Technicians,Medium exposure,0.1348122866894198
+12,Technicians,High exposure,0.09385665529010238
+13,Technicians,Extreme exposure,0.01877133105802048
