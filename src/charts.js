@@ -18,20 +18,69 @@ const STATUSES = ["Unchanged", "Modified", "Replaced"];
 const statusColors = { Unchanged: "#9bbbd0", Modified: palette.teal, Replaced: palette.gold };
 
 const formatPct = d3.format(".1f");
+
+// Below this chart width (px) the bar charts switch to a horizontal layout,
+// the heatmap gets tighter margins and the labels are made smaller.
+const COMPACT_BP = 620;
+
 const tooltip = d3.select("body").append("div")
   .attr("class", "tooltip")
   .style("opacity", 0);
 
+// Shows the tooltip next to the pointer and keeps it inside the visible screen.
 function showTooltip(event, html) {
-  tooltip.html(html)
-    .style("left", (event.pageX + 12) + "px")
-    .style("top", (event.pageY - 28) + "px")
-    .style("opacity", 1);
+  tooltip.html(html).style("left", "0px").style("top", "0px").style("opacity", 1);
+  const box = tooltip.node();
+  const w = box.offsetWidth, h = box.offsetHeight;
+  const minLeft = window.scrollX + 8;
+  const maxLeft = window.scrollX + document.documentElement.clientWidth - w - 8;
+  const left = Math.max(minLeft, Math.min(event.pageX + 12, maxLeft));
+  // Prefer showing it above the pointer (a finger would cover it otherwise).
+  let top = event.pageY - h - 16;
+  if (top < window.scrollY + 8) top = event.pageY + 20;
+  tooltip.style("left", left + "px").style("top", top + "px");
 }
 function hideTooltip() { tooltip.style("opacity", 0); }
 
+// Mouse: tooltip follows the pointer. Touch: tap an element to open it,
+// tap anywhere else (or scroll) to close it.
+function addTooltip(selection, htmlFor) {
+  selection.classed("tip-target", true)
+    .on("pointerenter pointermove", (event, d) => {
+      if (event.pointerType === "touch") return;
+      showTooltip(event, htmlFor(d));
+    })
+    .on("pointerleave", event => { if (event.pointerType !== "touch") hideTooltip(); })
+    .on("click", (event, d) => {
+      if (event.pointerType === "mouse") return;
+      showTooltip(event, htmlFor(d));
+    });
+}
+document.addEventListener("pointerdown", event => {
+  if (!event.target.closest || !event.target.closest(".tip-target")) hideTooltip();
+});
+window.addEventListener("scroll", hideTooltip, { passive: true });
+
 function chartWidth(node, fallback = 900) {
-  return Math.max(320, Math.min(node.clientWidth || fallback, 1000));
+  return Math.max(260, Math.min(node.clientWidth || fallback, 1000));
+}
+// Splits long axis labels over several lines (used on the narrow, horizontal charts).
+function wrapAxisLabels(axisGroup, maxChars) {
+  axisGroup.selectAll(".tick text").each(function () {
+    const text = d3.select(this);
+    const words = text.text().split(/\s+/);
+    const lines = [];
+    let current = "";
+    words.forEach(word => {
+      if (current && (current + " " + word).length > maxChars) { lines.push(current); current = word; }
+      else current = current ? current + " " + word : word;
+    });
+    lines.push(current);
+    const x = text.attr("x");
+    text.text(null).attr("dy", 0);
+    lines.forEach((line, i) => text.append("tspan").attr("x", x)
+      .attr("dy", i === 0 ? `${0.32 - (lines.length - 1) * 0.55}em` : "1.1em").text(line));
+  });
 }
 function addLegend(container, entries) {
   const legend = d3.select(container).append("div").attr("class", "legend");
@@ -51,26 +100,53 @@ function makeSvg(selector, width, height, margin) {
 }
 
 // 01. Bar chart: mean job loss due to AI, by industry.
+// Wide screens: vertical bars. Narrow screens: horizontal bars with value labels.
 function drawBarChart(data) {
   const node = document.querySelector("#bar-chart");
+  const width = chartWidth(node);
+  data = [...data].sort((a, b) => b.loss - a.loss);
+  const tipHtml = d => `<strong>${d.industry}</strong><br>Mean job loss: ${formatPct(d.loss)}%`;
+
+  if (width < COMPACT_BP) {
+    const margin = { top: 6, right: 46, bottom: 26, left: 92 };
+    const rowH = 34;
+    const innerW = width - margin.left - margin.right, innerH = data.length * rowH;
+    const g = makeSvg("#bar-chart", width, margin.top + innerH + margin.bottom, margin);
+    const y = d3.scaleBand().domain(data.map(d => d.industry)).range([0, innerH]).padding(.25);
+    const x = d3.scaleLinear().domain([0, d3.max(data, d => d.loss)]).nice().range([0, innerW]);
+    g.append("g").attr("class", "grid").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickSize(-innerH).tickFormat(""));
+    const bars = g.selectAll("rect.bar").data(data).join("rect")
+      .attr("class", "bar").attr("x", 0).attr("y", d => y(d.industry))
+      .attr("width", d => x(d.loss)).attr("height", y.bandwidth()).attr("rx", 4)
+      .attr("fill", palette.navy);
+    addTooltip(bars, tipHtml);
+    g.selectAll("text.bar-label").data(data).join("text")
+      .attr("class", "bar-label").attr("x", d => x(d.loss) + 6)
+      .attr("y", d => y(d.industry) + y.bandwidth() / 2).attr("dy", ".35em")
+      .text(d => `${formatPct(d.loss)}%`);
+    g.append("g").attr("class", "axis").call(d3.axisLeft(y).tickSize(0).tickPadding(8)).select(".domain").remove();
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickFormat(d => d + "%"));
+    return;
+  }
+
   const margin = { top: 12, right: 24, bottom: 85, left: 55 };
-  const width = chartWidth(node), height = 420;
+  const height = 420;
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
   const g = makeSvg("#bar-chart", width, height, margin);
-  data = [...data].sort((a, b) => b.loss - a.loss);
   const x = d3.scaleBand().domain(data.map(d => d.industry)).range([0, innerW]).padding(.2);
   const y = d3.scaleLinear().domain([0, d3.max(data, d => d.loss)]).nice().range([innerH, 0]);
 
   g.append("g").attr("class", "grid")
     .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
-  g.selectAll("rect.bar").data(data).join("rect")
+  const bars = g.selectAll("rect.bar").data(data).join("rect")
     .attr("class", "bar").attr("x", d => x(d.industry))
     .attr("y", d => y(d.loss)).attr("width", x.bandwidth())
     .attr("height", d => innerH - y(d.loss)).attr("rx", 4)
-    .attr("fill", palette.navy)
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.industry}</strong><br>Mean job loss: ${formatPct(d.loss)}%`))
-    .on("mouseleave", hideTooltip);
+    .attr("fill", palette.navy);
+  addTooltip(bars, tipHtml);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x).tickSize(0))
     .selectAll("text").attr("transform", "rotate(-35)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
@@ -80,24 +156,55 @@ function drawBarChart(data) {
 // 02. Grouped bar chart: salary change by industry, grouped by AI adoption level.
 function drawGroupedChart(data) {
   const node = document.querySelector("#grouped-chart");
+  const width = chartWidth(node);
+  const colors = LEVELS.map(l => levelColors[l]);
+  const maxVal = d3.max(data, d => d3.max(LEVELS, k => d[k]));
+  const tipHtml = d => `<strong>${d.industry}</strong><br>${d.key} AI adoption<br>Salary change: +${formatPct(d.value)}%`;
+  const toBars = d => LEVELS.map(key => ({ key, value: d[key], industry: d.industry }));
+
+  if (width < COMPACT_BP) {
+    const margin = { top: 6, right: 40, bottom: 26, left: 84 };
+    const rowH = 60;
+    const innerW = width - margin.left - margin.right, innerH = data.length * rowH;
+    const g = makeSvg("#grouped-chart", width, margin.top + innerH + margin.bottom, margin);
+    const y0 = d3.scaleBand().domain(data.map(d => d.industry)).range([0, innerH]).padding(.16);
+    const y1 = d3.scaleBand().domain(LEVELS).range([0, y0.bandwidth()]).padding(.08);
+    const x = d3.scaleLinear().domain([0, maxVal]).nice().range([0, innerW]);
+    g.append("g").attr("class", "grid").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickSize(-innerH).tickFormat(""));
+    const industry = g.selectAll(".industry-group").data(data).join("g")
+      .attr("class", "industry-group").attr("transform", d => `translate(0,${y0(d.industry)})`);
+    const bars = industry.selectAll("rect").data(toBars).join("rect")
+      .attr("x", 0).attr("y", d => y1(d.key))
+      .attr("width", d => x(d.value)).attr("height", y1.bandwidth())
+      .attr("rx", 2).attr("fill", d => levelColors[d.key]);
+    addTooltip(bars, tipHtml);
+    industry.selectAll("text.bar-label").data(toBars).join("text")
+      .attr("class", "bar-label bar-label-sm").attr("x", d => x(d.value) + 5)
+      .attr("y", d => y1(d.key) + y1.bandwidth() / 2).attr("dy", ".35em")
+      .text(d => `+${formatPct(d.value)}%`);
+    g.append("g").attr("class", "axis").call(d3.axisLeft(y0).tickSize(0).tickPadding(8)).select(".domain").remove();
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickFormat(d => d + "%"));
+    addLegend("#grouped-chart", LEVELS.map((l, i) => [`${l} AI adoption`, colors[i]]));
+    return;
+  }
+
   const margin = { top: 15, right: 22, bottom: 85, left: 55 };
-  const width = chartWidth(node), height = 410;
+  const height = 410;
   const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
   const g = makeSvg("#grouped-chart", width, height, margin);
-  const colors = LEVELS.map(l => levelColors[l]);
   const x0 = d3.scaleBand().domain(data.map(d => d.industry)).range([0, innerW]).padding(.22);
   const x1 = d3.scaleBand().domain(LEVELS).range([0, x0.bandwidth()]).padding(.08);
-  const maxVal = d3.max(data, d => d3.max(LEVELS, k => d[k]));
   const y = d3.scaleLinear().domain([0, maxVal]).nice().range([innerH, 0]);
   g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(6).tickSize(-innerW).tickFormat(""));
   const industry = g.selectAll(".industry-group").data(data).join("g")
     .attr("class", "industry-group").attr("transform", d => `translate(${x0(d.industry)},0)`);
-  industry.selectAll("rect").data(d => LEVELS.map(key => ({ key, value: d[key], industry: d.industry })))
+  const bars = industry.selectAll("rect").data(toBars)
     .join("rect").attr("x", d => x1(d.key)).attr("y", d => y(d.value))
     .attr("width", x1.bandwidth()).attr("height", d => innerH - y(d.value))
-    .attr("rx", 2).attr("fill", d => levelColors[d.key])
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.industry}</strong><br>${d.key} AI adoption<br>Salary change: +${formatPct(d.value)}%`))
-    .on("mouseleave", hideTooltip);
+    .attr("rx", 2).attr("fill", d => levelColors[d.key]);
+  addTooltip(bars, tipHtml);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x0).tickSize(0))
     .selectAll("text").attr("transform", "rotate(-30)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
@@ -106,14 +213,18 @@ function drawGroupedChart(data) {
 }
 
 // 03. Heatmap: average productivity change by industry and country.
-// Inferno colour scale, tightly packed cells with a white outline, values in the tooltip.
+// Narrow screens: smaller cells, labels and margins so the whole grid fits without sideways scrolling.
 function drawHeatmap(data) {
   const node = document.querySelector("#heatmap");
   const industries = [...new Set(data.map(d => d.Industry))];
   const countries = [...new Set(data.map(d => d.Country))];
-  const rowH = 28;
-  const margin = { top: 10, right: 10, bottom: 125, left: 115 };
   const width = chartWidth(node);
+  const compact = width < COMPACT_BP;
+  const rowH = compact ? 24 : 28;
+  const margin = compact
+    ? { top: 6, right: 6, bottom: 96, left: 80 }
+    : { top: 10, right: 10, bottom: 125, left: 115 };
+  const labelSize = compact ? "10px" : "12px";
   const innerW = width - margin.left - margin.right, innerH = industries.length * rowH;
   const height = margin.top + innerH + margin.bottom;
   const g = makeSvg("#heatmap", width, height, margin);
@@ -122,45 +233,45 @@ function drawHeatmap(data) {
   const [vMin, vMax] = d3.extent(data, d => d.Value);
   const color = d3.scaleSequential().interpolator(d3.interpolateBlues).domain([vMin, vMax]);
 
-  g.selectAll("rect").data(data).join("rect")
+  const cells = g.selectAll("rect").data(data).join("rect")
     .attr("x", d => x(d.Country)).attr("y", d => y(d.Industry))
-    .attr("width", x.bandwidth()).attr("height", y.bandwidth()).attr("rx", 5)
+    .attr("width", x.bandwidth()).attr("height", y.bandwidth()).attr("rx", compact ? 3 : 5)
     .attr("fill", d => color(d.Value))
-    .attr("stroke", "#fff")
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.Industry}</strong><br>${d.Country}<br>Productivity change: ${formatPct(d.Value)}%`))
-    .on("mouseleave", hideTooltip);
+    .attr("stroke", "#fff");
+  addTooltip(cells, d => `<strong>${d.Industry}</strong><br>${d.Country}<br>Productivity change: ${formatPct(d.Value)}%`);
 
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x).tickSize(0).tickPadding(8)).select(".domain").remove();
   g.select(".axis").selectAll("text")
-    .attr("transform", "rotate(-35)").style("text-anchor", "end").attr("dx", "-.5em").attr("dy", ".1em");
+    .attr("transform", compact ? "rotate(-45)" : "rotate(-35)")
+    .style("text-anchor", "end").attr("dx", "-.5em").attr("dy", ".1em");
   g.append("g").attr("class", "axis")
     .call(d3.axisLeft(y).tickSize(0).tickPadding(8)).select(".domain").remove();
-  g.selectAll(".axis text").style("font-size", "12px");
+  g.selectAll(".axis text").style("font-size", labelSize);
 
-  // Colour legend sampled from the same Inferno scale.
+  // Colour legend sampled from the same colour scale.
+  const legendW = compact ? Math.min(170, innerW) : 200;
   const defs = g.append("defs");
   const gradient = defs.append("linearGradient").attr("id", "heat-gradient");
   d3.range(0, 101, 5).forEach(p => gradient.append("stop").attr("offset", `${p}%`)
     .attr("stop-color", color(vMin + (vMax - vMin) * p / 100)));
-  const legend = g.append("g").attr("transform", `translate(${Math.max(0, innerW - 200)},${innerH + 88})`);
-  legend.append("rect").attr("width", 200).attr("height", 10).attr("rx", 5).attr("fill", "url(#heat-gradient)");
+  const legend = g.append("g")
+    .attr("transform", `translate(${Math.max(0, innerW - legendW)},${innerH + (compact ? 66 : 88)})`);
+  legend.append("rect").attr("width", legendW).attr("height", 10).attr("rx", 5).attr("fill", "url(#heat-gradient)");
   legend.append("text").attr("y", 26).attr("fill", "#65778a").style("font-size", "10px").text(`${formatPct(vMin)}%`);
-  legend.append("text").attr("x", 200).attr("y", 26).attr("text-anchor", "end").attr("fill", "#65778a").style("font-size", "10px").text(`${formatPct(vMax)}%`);
+  legend.append("text").attr("x", legendW).attr("y", 26).attr("text-anchor", "end").attr("fill", "#65778a").style("font-size", "10px").text(`${formatPct(vMax)}%`);
 }
 
 // 04. 100% stacked bar chart: exposure to job replacement by AI per profession.
+// Narrow screens: horizontal bars with wrapped profession names.
 const TOOL_COLORS = [palette.navy, palette.blue, palette.teal, palette.lightBlue, palette.gold, palette.slate];
 
 function drawStackedChart(rows) {
   const node = document.querySelector("#stacked-chart");
-  const margin = { top: 12, right: 25, bottom: 95, left: 55 };
-  const width = chartWidth(node), height = 440;
-  const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
-  const g = makeSvg("#stacked-chart", width, height, margin);
+  const width = chartWidth(node);
   const keys = [...new Set(rows.map(d => d.exposure))];
   const industries = [...new Set(rows.map(d => d.profession))].sort();
-  
+
   const data = industries.map(profession => {
     const items = rows.filter(r => r.profession === profession);
     const total = d3.sum(items, r => r.perc);
@@ -168,18 +279,51 @@ function drawStackedChart(rows) {
     items.forEach(r => { row[r.exposure] = r.perc / total * 100; });
     return row;
   });
+  const series = d3.stack().keys(keys)(data);
+  const cellsOf = d => d.map(v => ({ ...v, key: d.key, profession: v.data.Profession }));
+  const tipHtml = d => `<strong>${d.profession}</strong><br>${d.key}: ${formatPct(d[1] - d[0])}%`;
+  const fillOf = (d, i) => TOOL_COLORS[i % TOOL_COLORS.length];
+
+  if (width < COMPACT_BP) {
+    const margin = { top: 6, right: 14, bottom: 26, left: 104 };
+    const rowH = 42;
+    const innerW = width - margin.left - margin.right, innerH = industries.length * rowH;
+    const g = makeSvg("#stacked-chart", width, margin.top + innerH + margin.bottom, margin);
+    const y = d3.scaleBand().domain(industries).range([0, innerH]).padding(.22);
+    const x = d3.scaleLinear().domain([0, 100]).range([0, innerW]);
+    g.append("g").attr("class", "grid").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickSize(-innerH).tickFormat(""));
+    const bars = g.selectAll(".series").data(series).join("g").attr("class", "series")
+      .attr("fill", fillOf)
+      .selectAll("rect").data(cellsOf).join("rect")
+      .attr("x", d => x(d[0])).attr("y", d => y(d.profession))
+      .attr("width", d => isNaN(x(d[1]) - x(d[0])) ? 0 : x(d[1]) - x(d[0])).attr("height", y.bandwidth())
+      .attr("stroke", "#fff").attr("stroke-width", 1);
+    addTooltip(bars, tipHtml);
+    const yAxis = g.append("g").attr("class", "axis")
+      .call(d3.axisLeft(y).tickSize(0).tickPadding(8));
+    yAxis.select(".domain").remove();
+    wrapAxisLabels(yAxis, 17);
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(x).ticks(4).tickFormat(d => d + "%"));
+    addLegend("#stacked-chart", keys.map((k, i) => [k, TOOL_COLORS[i % TOOL_COLORS.length]]));
+    return;
+  }
+
+  const margin = { top: 12, right: 25, bottom: 95, left: 55 };
+  const height = 440;
+  const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
+  const g = makeSvg("#stacked-chart", width, height, margin);
   const x = d3.scaleBand().domain(industries).range([0, innerW]).padding(.2);
   const y = d3.scaleLinear().domain([0, 100]).range([innerH, 0]);
   g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
-  const series = d3.stack().keys(keys)(data);
-  g.selectAll(".series").data(series).join("g").attr("class", "series")
-    .attr("fill", (d, i) => TOOL_COLORS[i % TOOL_COLORS.length])
-    .selectAll("rect").data(d => d.map(v => ({ ...v, key: d.key, profession: v.data.Profession })))
+  const bars = g.selectAll(".series").data(series).join("g").attr("class", "series")
+    .attr("fill", fillOf)
+    .selectAll("rect").data(cellsOf)
     .join("rect").attr("x", d => x(d.profession)).attr("y", d => y(d[1]))
     .attr("height", d => isNaN(y(d[0]) - y(d[1])) ? 0 : y(d[0]) - y(d[1])).attr("width", x.bandwidth())
-    .attr("stroke", "#fff").attr("stroke-width", 1)
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${d.profession}</strong><br>${d.key}: ${formatPct(d[1] - d[0])}%`))
-    .on("mouseleave", hideTooltip);
+    .attr("stroke", "#fff").attr("stroke-width", 1);
+  addTooltip(bars, tipHtml);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x).tickSize(0))
     .selectAll("text").attr("transform", "rotate(-35)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
@@ -215,11 +359,12 @@ function drawWaffle(data, selectedLevel) {
   const row = data.find(d => d.Level === selectedLevel) || data[0];
   const node = document.querySelector("#waffle-chart");
   const width = chartWidth(node, 700);
-  const margin = { top: 10, right: 20, bottom: 14, left: 20 };
-  const cols = 10, rows = 10, gap = 4;
+  const compact = width < COMPACT_BP;
+  const margin = { top: 10, right: compact ? 4 : 20, bottom: 8, left: compact ? 4 : 20 };
+  const cols = 10, rows = 10, gap = compact ? 3 : 4;
   const cell = Math.min(30, (width - margin.left - margin.right - gap * (cols - 1)) / cols);
   const gridH = rows * (cell + gap) - gap;
-  const height = margin.top + gridH + 34 + margin.bottom;
+  const height = margin.top + gridH + margin.bottom;
   const g = makeSvg("#waffle-chart", width, height, margin);
 
   // One reusable symbol per category.
@@ -238,7 +383,7 @@ function drawWaffle(data, selectedLevel) {
   });
 
   const startX = Math.max(0, (width - margin.left - margin.right - (cols * (cell + gap) - gap)) / 2);
-  g.selectAll("use.icon").data(icons).join("use")
+  const iconSel = g.selectAll("use.icon").data(icons).join("use")
     .attr("class", "icon")
     .attr("href", d => `#waffle-icon-${d.category}`)
     .attr("x", d => startX + (d.index % cols) * (cell + gap))
@@ -246,12 +391,11 @@ function drawWaffle(data, selectedLevel) {
     .attr("y", d => (rows - 1 - Math.floor(d.index / cols)) * (cell + gap))
     .attr("width", cell).attr("height", cell)
     .attr("fill", d => statusColors[d.category])
-    .style("color", d => statusColors[d.category])
-    .on("mousemove", (event, d) => showTooltip(event, `<strong>${row.Level} AI adoption</strong><br>${d.category}<br>${formatPct(row[d.category])}% of workers`))
-    .on("mouseleave", hideTooltip);
+    .style("color", d => statusColors[d.category]);
+  addTooltip(iconSel, d => `<strong>${row.Level} AI adoption</strong><br>${d.category}<br>${formatPct(row[d.category])}% of workers`);
 
-  g.append("text").attr("x", startX).attr("y", gridH + 26).attr("fill", palette.ink)
-    .style("font-family", "Space Grotesk, sans-serif").style("font-weight", 600).style("font-size", "14px")
+  // The caption is HTML (not SVG text) so it wraps on narrow screens.
+  d3.select("#waffle-chart").append("p").attr("class", "chart-caption")
     .text(`${row.Level} AI adoption · ${row.Number_of_Employees} employees in dataset · 1 icon = 1% of workers`);
   addIconLegend("#waffle-chart", STATUSES.map(k => [`${k}: ${formatPct(row[k])}%`, k]));
 }
@@ -265,9 +409,16 @@ function showLoadError(selector, file, error) {
   d3.select(selector).html("").append("p").attr("class", "no-data").text(message);
 }
 
+// Every loaded chart registers a function that redraws it, so a resize or a
+// phone rotation can redraw the charts without reloading the page.
+const redrawers = {};
+
 function loadChart(selector, file, parse, draw) {
   return d3.csv(`data/${file}`, parse)
-    .then(draw)
+    .then(data => {
+      redrawers[selector] = () => draw(data);
+      draw(data);
+    })
     .catch(error => showLoadError(selector, file, error));
 }
 
@@ -292,6 +443,7 @@ loadChart("#stacked-chart", "profession_exposure.csv",
   drawStackedChart);
 
 // 05. Waffle chart (with the adoption-level menu)
+let currentLevel = "High";
 loadChart("#waffle-chart", "job_status_by_adoption.csv",
   d => ({
     Level: d.AI_Adoption_Level, Unchanged: +d.Unchanged, Modified: +d.Modified,
@@ -302,6 +454,7 @@ loadChart("#waffle-chart", "job_status_by_adoption.csv",
     const options = glassSwitch.querySelectorAll(".glass-option");
 
     function updateAdoptionLevel(level) {
+      currentLevel = level;
       const index = LEVELS.indexOf(level);
       glassSwitch.dataset.active = index;
       options.forEach(button => {
@@ -309,21 +462,31 @@ loadChart("#waffle-chart", "job_status_by_adoption.csv",
         button.classList.toggle("active", selected);
         button.setAttribute("aria-pressed", String(selected));
       });
+      hideTooltip();
       drawWaffle(status, level);
     }
 
-    options.forEach(button => {
-      button.addEventListener("click", () => updateAdoptionLevel(button.dataset.level));
-    });
-    updateAdoptionLevel("High");
+    // Bind the buttons only once, even when the chart is redrawn on resize.
+    if (!glassSwitch.dataset.bound) {
+      glassSwitch.dataset.bound = "1";
+      options.forEach(button => {
+        button.addEventListener("click", () => updateAdoptionLevel(button.dataset.level));
+      });
+    }
+    updateAdoptionLevel(currentLevel);
   });
 
-// Redraw charts when the viewport changes.
+// Redraw the charts when the window width changes (rotation, split screen, desktop resize).
+// Height-only changes are ignored: mobile browsers fire them whenever the address bar
+// shows or hides while scrolling, and redrawing then would make the page jump.
 let resizeTimer;
+let lastWidth = window.innerWidth;
 window.addEventListener("resize", () => {
+  if (window.innerWidth === lastWidth) return;
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
-    // Reloading recalculates SVG dimensions consistently.
-    location.reload();
-  }, 250);
+    lastWidth = window.innerWidth;
+    hideTooltip();
+    Object.values(redrawers).forEach(redraw => redraw());
+  }, 200);
 });
