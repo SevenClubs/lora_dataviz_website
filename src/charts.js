@@ -1,6 +1,3 @@
-// D3 visualisations for "Can AI replace artists?"
-// The CSV files are loaded from the ./data folder (created by CVSgenerator.py).
-
 const palette = {
   navy: "#173f5f",
   blue: "#2f6b9a",
@@ -9,7 +6,9 @@ const palette = {
   gold: "#bd9147",
   slate: "#8297a8",
   pale: "#eaf0f5",
-  ink: "#243447"
+  ink: "#243447",
+  orange: "#C58606",
+  red: "#944030"
 };
 
 const LEVELS = ["Low", "Medium", "High"];
@@ -155,7 +154,8 @@ function drawBarChart(data) {
   const width = chartWidth(node);
   data = [...data].sort((a, b) => b.loss - a.loss);
   const tipHtml = d => `<strong>${d.industry}</strong><br>Mean job loss: ${formatPct(d.loss)}%`;
-
+  const indust_set = new Set(["Manufacturing", "Automotive"])
+    
   if (width < COMPACT_BP) {
     const margin = { top: 6, right: 46, bottom: 26, left: 92 };
     const rowH = 34;
@@ -168,7 +168,7 @@ function drawBarChart(data) {
     const bars = g.selectAll("rect.bar").data(data).join("rect")
       .attr("class", "bar").attr("x", 0).attr("y", d => y(d.industry))
       .attr("width", d => x(d.loss)).attr("height", y.bandwidth()).attr("rx", 4)
-      .attr("fill", palette.navy);
+      .attr("fill", d => indust_set.has(d.industry) ? palette.red : palette.navy);
     addTooltip(bars, tipHtml);
     g.selectAll("text.bar-label").data(data).join("text")
       .attr("class", "bar-label").attr("x", d => x(d.loss) + 6)
@@ -194,7 +194,7 @@ function drawBarChart(data) {
     .attr("class", "bar").attr("x", d => x(d.industry))
     .attr("y", d => y(d.loss)).attr("width", x.bandwidth())
     .attr("height", d => innerH - y(d.loss)).attr("rx", 4)
-    .attr("fill", palette.navy);
+    .attr("fill", d => indust_set.has(d.industry) ? palette.red : palette.navy);
   addTooltip(bars, tipHtml);
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
     .call(d3.axisBottom(x).tickSize(0))
@@ -313,7 +313,15 @@ function drawHeatmap(data) {
 
 // 04. 100% stacked bar chart: exposure to job replacement by AI per profession.
 // Narrow screens: horizontal bars with wrapped profession names.
-const TOOL_COLORS = [palette.navy, palette.blue, palette.teal, palette.lightBlue, palette.gold, palette.slate];
+// Click a legend item to hide/show a category; the visible ones re-stack.
+const TOOL_COLORS = [palette.navy, palette.blue, palette.lightBlue, palette.slate, palette.orange, palette.red];
+
+// true  -> value axis rescales to the visible total (easier to compare a single category)
+// false -> value axis stays fixed at 0-100%
+const RESCALE_AXIS = true;
+
+// Lives outside the function so the selection survives redraws (e.g. on window resize)
+const stackedHidden = new Set();
 
 function drawStackedChart(rows) {
   const node = document.querySelector("#stacked-chart");
@@ -321,63 +329,156 @@ function drawStackedChart(rows) {
   const keys = [...new Set(rows.map(d => d.exposure))];
   const industries = [...new Set(rows.map(d => d.profession))].sort();
 
+  // Color is tied to the category, so it stays the same when others are hidden
+  const color = d3.scaleOrdinal().domain(keys).range(TOOL_COLORS);
+
   const data = industries.map(profession => {
     const items = rows.filter(r => r.profession === profession);
     const total = d3.sum(items, r => r.perc);
     const row = { Profession: profession };
+    keys.forEach(k => { row[k] = 0; });                // avoid NaN for missing combinations
     items.forEach(r => { row[r.exposure] = r.perc / total * 100; });
     return row;
   });
-  const series = d3.stack().keys(keys)(data);
+
   const cellsOf = d => d.map(v => ({ ...v, key: d.key, profession: v.data.Profession }));
   const tipHtml = d => `<strong>${d.profession}</strong><br>${d.key}: ${formatPct(d[1] - d[0])}%`;
-  const fillOf = (d, i) => TOOL_COLORS[i % TOOL_COLORS.length];
+  const safe = v => isNaN(v) ? 0 : v;
+
+  // Drop hidden keys that no longer exist; never start with everything hidden
+  [...stackedHidden].forEach(k => { if (!keys.includes(k)) stackedHidden.delete(k); });
+  if (stackedHidden.size >= keys.length) stackedHidden.clear();
+
+  // Shared join: series groups keyed by category, rects keyed by profession.
+  // `init` sets the starting geometry of new rects, `move` is applied in a transition.
+  function drawBars(layer, series, init, move, tr) {
+    layer.selectAll(".series")
+      .data(series, d => d.key)
+      .join(
+        enter => enter.append("g").attr("class", "series").attr("fill", d => color(d.key)),
+        update => update,
+        exit => exit.remove()
+      )
+      .selectAll("rect")
+      .data(cellsOf, d => d.profession)
+      .join(
+        enter => {
+          const r = init(enter.append("rect").attr("stroke", "#fff").attr("stroke-width", 1));
+          addTooltip(r, tipHtml);
+          return r;
+        },
+        update => update
+      )
+      .transition(tr)
+      .call(move);
+  }
+
+  // `render(series, top, tr)` is defined by whichever layout applies
+  let render;
 
   if (width < COMPACT_BP) {
+    // ---------- Narrow screens: horizontal bars ----------
     const margin = { top: 6, right: 14, bottom: 26, left: 104 };
     const rowH = 42;
     const innerW = width - margin.left - margin.right, innerH = industries.length * rowH;
     const g = makeSvg("#stacked-chart", width, margin.top + innerH + margin.bottom, margin);
     const y = d3.scaleBand().domain(industries).range([0, innerH]).padding(.22);
     const x = d3.scaleLinear().domain([0, 100]).range([0, innerW]);
-    g.append("g").attr("class", "grid").attr("transform", `translate(0,${innerH})`)
-      .call(d3.axisBottom(x).ticks(4).tickSize(-innerH).tickFormat(""));
-    const bars = g.selectAll(".series").data(series).join("g").attr("class", "series")
-      .attr("fill", fillOf)
-      .selectAll("rect").data(cellsOf).join("rect")
-      .attr("x", d => x(d[0])).attr("y", d => y(d.profession))
-      .attr("width", d => isNaN(x(d[1]) - x(d[0])) ? 0 : x(d[1]) - x(d[0])).attr("height", y.bandwidth())
-      .attr("stroke", "#fff").attr("stroke-width", 1);
-    addTooltip(bars, tipHtml);
+
+    const gridG = g.append("g").attr("class", "grid").attr("transform", `translate(0,${innerH})`);
+    const layer = g.append("g");
     const yAxis = g.append("g").attr("class", "axis")
       .call(d3.axisLeft(y).tickSize(0).tickPadding(8));
     yAxis.select(".domain").remove();
     wrapAxisLabels(yAxis, 17);
+    const xAxisG = g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`);
+
+    render = (series, top, tr) => {
+      x.domain([0, top]);
+      gridG.transition(tr).call(d3.axisBottom(x).ticks(4).tickSize(-innerH).tickFormat(""));
+      xAxisG.transition(tr).call(d3.axisBottom(x).ticks(4).tickFormat(d => d + "%"));
+      drawBars(layer, series,
+        sel => sel.attr("y", d => y(d.profession)).attr("height", y.bandwidth())
+                  .attr("x", d => x(d[0])).attr("width", 0),
+        t => t.attr("x", d => x(d[0])).attr("width", d => safe(x(d[1]) - x(d[0]))),
+        tr);
+    };
+  } else {
+    // ---------- Wide screens: vertical bars ----------
+    const margin = { top: 12, right: 25, bottom: 95, left: 55 };
+    const height = 440;
+    const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
+    const g = makeSvg("#stacked-chart", width, height, margin);
+    const x = d3.scaleBand().domain(industries).range([0, innerW]).padding(.2);
+    const y = d3.scaleLinear().domain([0, 100]).range([innerH, 0]);
+
+    const gridG = g.append("g").attr("class", "grid");
+    const layer = g.append("g");
     g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
-      .call(d3.axisBottom(x).ticks(4).tickFormat(d => d + "%"));
-    addLegend("#stacked-chart", keys.map((k, i) => [k, TOOL_COLORS[i % TOOL_COLORS.length]]));
-    return;
+      .call(d3.axisBottom(x).tickSize(0))
+      .selectAll("text").attr("transform", "rotate(-35)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
+    const yAxisG = g.append("g").attr("class", "axis");
+
+    render = (series, top, tr) => {
+      y.domain([0, top]);
+      gridG.transition(tr).call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
+      yAxisG.transition(tr).call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%"));
+      drawBars(layer, series,
+        sel => sel.attr("x", d => x(d.profession)).attr("width", x.bandwidth())
+                  .attr("y", d => y(d[0])).attr("height", 0),
+        t => t.attr("y", d => y(d[1])).attr("height", d => safe(y(d[0]) - y(d[1]))),
+        tr);
+    };
   }
 
-  const margin = { top: 12, right: 25, bottom: 95, left: 55 };
-  const height = 440;
-  const innerW = width - margin.left - margin.right, innerH = height - margin.top - margin.bottom;
-  const g = makeSvg("#stacked-chart", width, height, margin);
-  const x = d3.scaleBand().domain(industries).range([0, innerW]).padding(.2);
-  const y = d3.scaleLinear().domain([0, 100]).range([innerH, 0]);
-  g.append("g").attr("class", "grid").call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
-  const bars = g.selectAll(".series").data(series).join("g").attr("class", "series")
-    .attr("fill", fillOf)
-    .selectAll("rect").data(cellsOf)
-    .join("rect").attr("x", d => x(d.profession)).attr("y", d => y(d[1]))
-    .attr("height", d => isNaN(y(d[0]) - y(d[1])) ? 0 : y(d[0]) - y(d[1])).attr("width", x.bandwidth())
-    .attr("stroke", "#fff").attr("stroke-width", 1);
-  addTooltip(bars, tipHtml);
-  g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
-    .call(d3.axisBottom(x).tickSize(0))
-    .selectAll("text").attr("transform", "rotate(-35)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
-  g.append("g").attr("class", "axis").call(d3.axisLeft(y).ticks(5).tickFormat(d => d + "%"));
-  addLegend("#stacked-chart", keys.map((k, i) => [k, TOOL_COLORS[i % TOOL_COLORS.length]]));
+  // ---------- Interactive legend (replaces addLegend) ----------
+  d3.select(node).selectAll(".legend-interactive").remove();
+  const legend = d3.select(node).append("div").attr("class", "legend-interactive")
+    .style("display", "flex").style("flex-wrap", "wrap").style("align-items", "center")
+    .style("gap", "6px 14px").style("margin-top", "8px");
+
+  const items = legend.selectAll("button.legend-item").data(keys).join("button")
+    .attr("type", "button").attr("class", "legend-item")
+    .style("display", "inline-flex").style("align-items", "center").style("gap", "6px")
+    .style("background", "none").style("border", "none").style("padding", "4px 6px")
+    .style("cursor", "pointer").style("font", "inherit").style("color", "inherit")
+    .on("click", (event, k) => {
+      if (stackedHidden.has(k)) {
+        stackedHidden.delete(k);
+      } else {
+        if (keys.length - stackedHidden.size === 1) return;   // keep at least one visible
+        stackedHidden.add(k);
+      }
+      update(true);
+    });
+  items.append("span")
+    .style("width", "12px").style("height", "12px").style("border-radius", "2px")
+    .style("display", "inline-block").style("background", k => color(k));
+  items.append("span").text(k => k);
+
+  const showAll = legend.append("button").attr("type", "button").text("Show all")
+    .style("background", "none").style("border", "1px solid currentColor").style("border-radius", "4px")
+    .style("padding", "2px 8px").style("cursor", "pointer").style("font", "inherit").style("color", "inherit")
+    .on("click", () => { stackedHidden.clear(); update(true); });
+
+  // ---------- Update: re-stack the visible categories ----------
+  function update(animate) {
+    const activeKeys = keys.filter(k => !stackedHidden.has(k));   // keeps original order
+    const series = d3.stack().keys(activeKeys)(data);
+
+    const total = d3.max(series[series.length - 1], d => d[1]) || 0;
+    const top = RESCALE_AXIS ? Math.min(100, Math.max(5, Math.ceil(total / 5) * 5)) : 100;
+
+    const tr = d3.transition().duration(animate ? 450 : 0).ease(d3.easeCubicOut);
+    render(series, top, tr);
+
+    items.style("opacity", k => stackedHidden.has(k) ? 0.35 : 1)
+      .style("text-decoration", k => stackedHidden.has(k) ? "line-through" : "none")
+      .attr("aria-pressed", k => !stackedHidden.has(k));
+    showAll.style("display", stackedHidden.size ? null : "none");
+  }
+
+  update(false);   // first render without animation, like the original
 }
 
 // 05. Pictogram waffle chart: 100 icons (10 rows) showing Unchanged / Modified / Replaced
