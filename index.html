@@ -14,7 +14,7 @@
       <img class="hero-logo" src="img/logo_orizzontale_WHITE.svg" alt="Logo of the Università di Genova">
     </div>
     <div class="hero-inner">
-      <p class="eyebrow">DATA VISUALISATION PROJECT</p>
+      <p class="eyebrow">Data Visualization project - A.Y. 2026/27</p>
       <h1>Can AI replace human?</h1>
       <p class="hero-group">Team Lora</p>
       <ul class="hero-team">
@@ -60,10 +60,11 @@
             <p class="chart-number">01 - Bar chart</p>
             <h3>Industrial jobs are more affected than service ones</h3>
             <p>The plot shows the mean percentage of job loss due to AI by industry. 
-              The manufacturing and automotive industries are the most affected, showing
-              that repetitive tasks can be more easily replaced by an autonomous machine.
-              It's also true that also the other industries suffer from job loss percentages 
-              higher than 20%, so many jobs across all fields may be affected by the risk.</p>
+              The manufacturing and automotive industries (highlighted in red) are the most 
+              affected, showing that repetitive tasks can be more easily replaced by an 
+              autonomous machine. It's also true that also the other industries suffer from 
+              job loss percentages higher than 20%, so many jobs across all fields may be 
+              affected by the risk.</p>
           </div>
           <div id="bar-chart" class="chart" role="img" aria-label="Bar chart showing mean job loss due to AI by industry"></div>
           <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/atharvasoundankar/impact-of-ai-on-digital-media-2020-2025">Kaggle - Impact of AI on Digital Media (2020-2025)</a></p>
@@ -92,19 +93,21 @@
               in fact all the industries across all the countries show an improvement between 17% and 19%.</p>
           </div>
           <div id="heatmap" class="chart" role="img" aria-label="Heatmap of productivity change by industry and country"></div>
-          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/sumeakash/ai-impact-on-job-sector">Kaggle - AI Impact on Job Sector</a> - might be synthetic data!</p>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/tfisthis/enterprise-genai-adoption-and-workforce-impact-data">Kaggle - Enterprise GenAI Adoption & Workforce Impact Data</a></p>
         </article>
 
         <article class="chart-card chart-card-wide">
           <div class="chart-copy">
             <p class="chart-number">04 - 100% stacked bar chart</p>
             <h3>Exposures to AI replacements are heavily uneven</h3>
-            <p>The plot shows the level of exposure of every professional category to being replaced due
-              to the new technological advancements. It's clear that jobs done by hand and hardly 
+            <p>The plot shows the level of exposure of tasks belonging to a professional category to being 
+              replaced due to the new technological advancements. It's clear that jobs done by hand and hardly 
               automatable like agricultural workers and elementary occupations are almost not affected by
-              the risk at the state of the art, while surprisingly more educated jobs professional and 
-              technicians may be more exposed to the automation.
+              the risk at the state of the art, while surprisingly more educated workers like professionals 
+              and technicians may be more exposed to the automation.
             </p>
+            <p class="interaction-guide">Select the label in the legend that you want to draw/undraw in the
+              plot. Select "Show all" to get back to the original view.</p>
           </div>
           <div id="stacked-chart" class="chart" role="img" aria-label="100 percent stacked bar chart of AI tools by industry"></div>
           <p class="source-ref">Source dataset: <a href="https://github.com/pgmyrek/2025_GenAI_scores_ISCO08/tree/main">GitHub - GenAI exposure scores for ISCO-08 occupations (ILO–NASK Global AI Exposure Index, 2025)</a></p>
@@ -114,9 +117,13 @@
           <div class="chart-copy">
             <p class="chart-number">05 - Waffle chart</p>
             <h3>Highly automated jobs are more at risk</h3>
-            <p>Select an AI adoption level to see how 100 workers split between unchanged, modified and 
+            <p>This study shows that jobs with low and medium AI adaptation level have no human workers that
+              have been lost their job in favor of a machine, but a consistent 30/35% needed to modify their
+              activity. On the other hand we can see that for job with a high level of AI integration people
+              with unaffacted positions are few and 15% of them have already been replaced by an automatic tool.</p>
+            <p class="interaction-guide">Select an AI adoption level to see how 100 workers split between unchanged, modified and 
               replaced jobs. Each icon represents about one percentage point: a person for unchanged jobs,
-              a human head on a machine body for modified jobs, and a robot for replaced jobs.</p>
+              a human head on a machine body for modified jobs and a robot for replaced jobs.</p>
             <label class="select-label" id="adoption-level-label">Choose an AI adoption level</label>
             <div class="glass-switch" id="adoption-switch" role="group" aria-labelledby="adoption-level-label">
               <div class="glass-indicator" aria-hidden="true"></div>
@@ -130,13 +137,22 @@
         </article>
       </div>
     </section>
+
+    <section class="analysis">
+      <div class="section-shell section-heading">
+        <p class="section-kicker">03 / Time dependencies and distributions</p>
+        <h2>Placeholder</h2>
+        <p>Placeholder</p>
+        <p class="touch-hint">Tap any bar, cell or icon to see its exact values.</p>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
     <div class="section-shell footer-inner">
       <p>Can AI replace human?</p>
       <p><img src="img/logo_UniGe_WHITE.svg" alt="Logo of the Università di Genova"></p>
-      <p>Data visualisation project</p>
+      <p>Data visualisation project - Team Lora</p>
     </div>
   </footer>
 
