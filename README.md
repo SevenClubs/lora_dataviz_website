@@ -12,7 +12,7 @@ https://sevenclubs.github.io/lora_dataviz_website/
 - Anjum: I worked professionally as a web developer, Experienced with HTML/CSS, JavaScript, PHP, Git/GitHub, and GitHub Pages, New to D3.js, which will be learned during the project.
 ### Technologies for web programming
 HTML5 for the page structure, CSS for the styles, JavaScript for animated and interactive elements, D3.js for plots. 
-We may want to use Claude and Copilot to assist us in the scripting. 
+We may want to use Claude and ChatGPT to assist us in the scripting. 
 ### Technologies for data handling
 Python and pandas library for data processing and Jupyter Notebook for data exploration and intermediate experiments.
-We may want to use Claude and Copilot to assist us in the scripting. 
+We may want to use Claude and ChatGPT to assist us in the scripting. 
