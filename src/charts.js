@@ -550,6 +550,103 @@ function drawWaffle(data, selectedLevel) {
   addIconLegend("#waffle-chart", STATUSES.map(k => [`${k}: ${formatPct(row[k])}%`, k]));
 }
 
+// 06. Line chart: share of AI job postings over time, one line per country
+// The countries to highlight are chosen with the select menus above the chart (one per colour slot)
+// All the other entities are drawn in light grey as context
+// Names must match the "Entity" column of the CSV exactly
+const DEFAULT_HIGHLIGHT = ["Italy"];
+const LINE_COLORS = [palette.navy];
+
+function drawLineChart(data) {
+  const node = document.querySelector("#line-chart");
+  const width = chartWidth(node);
+  const compact = width < COMPACT_BP;
+  const margin = {top: 10, right: compact ? 10 : 30, bottom: 38, left: compact ? 45 : 65};
+  const height = compact ? 320 : 420;
+  const innerW = width - margin.left - margin.right;
+  const innerH = height - margin.top - margin.bottom;
+  const g = makeSvg("#line-chart", width, height, margin);
+
+  const series = d3.groups(data, d => d.entity)
+    .map(([entity, values]) => ({ entity, values: values.sort((a, b) => a.year - b.year) }));
+
+  const isHighlighted = e => e !== "" && DEFAULT_HIGHLIGHT.includes(e);
+  const colorOf = e => isHighlighted(e) ? LINE_COLORS[DEFAULT_HIGHLIGHT.indexOf(e)] : palette.lightBlue;
+
+  const x = d3.scaleLinear().domain(d3.extent(data, d => d.year)).range([0, innerW]);
+  const y = d3.scaleLinear().domain([0, d3.max(data, d => d.share)]).nice().range([innerH, 0]);
+
+  g.append("g").attr("class", "grid")
+    .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
+  g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+    .call(d3.axisBottom(x).ticks(compact ? 5 : 8).tickFormat(d3.format("d")));
+  g.append("g").attr("class", "axis")
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => formatPct(d) + "%"));
+
+  const line = d3.line().x(d => x(d.year)).y(d => y(d.share));
+
+  const ordered = [
+    ...series.filter(s => !isHighlighted(s.entity)),
+    ...series.filter(s => isHighlighted(s.entity))
+  ];
+  g.selectAll("path.line").data(ordered).join("path")
+    .attr("class", "line").attr("fill", "none")
+    .attr("stroke", d => colorOf(d.entity))
+    .attr("stroke-width", d => isHighlighted(d.entity) ? 2.5 : 1.2)
+    .attr("stroke-opacity", 0)
+    .attr("d", d => line(d.values))
+    .transition().duration(350)
+    .attr("stroke-opacity", d => isHighlighted(d.entity) ? 1 : .7);
+
+  // Points with tooltip
+  const points = ordered.flatMap(s => s.values);
+  const dots = g.selectAll("circle.dot").data(points).join("circle")
+    .attr("class", "dot")
+    .attr("cx", d => x(d.year)).attr("cy", d => y(d.share))
+    .attr("r", d => isHighlighted(d.entity) ? 4 : 3)
+    .attr("fill", d => colorOf(d.entity))
+    .attr("fill-opacity", d => isHighlighted(d.entity) ? 1 : 0);
+  addTooltip(dots, d => `<strong>${d.entity}</strong><br>${d.year}<br>Share of AI job postings: ${formatPct(d.share)}%`);
+
+  const legendEntries = DEFAULT_HIGHLIGHT
+    .map((e, i) => [e, LINE_COLORS[i]])
+    .filter(([e]) => e !== "");
+  if (legendEntries.length) addLegend("#line-chart", legendEntries);
+  else d3.select("#line-chart").append("p").attr("class", "chart-caption")
+    .text("No country highlighted: pick one from the menus above.");
+}
+
+// Builds the select menus
+function initLineControls(data) {
+  const box = document.querySelector("#line-selects");
+  const entities = [...new Set(data.map(d => d.entity))].sort();
+
+  box.querySelectorAll("select").forEach((select, slot) => {
+      select.value = DEFAULT_HIGHLIGHT[slot];
+  });
+}
+
+  if (!box.dataset.bound) {
+    box.dataset.bound = "1";
+    LINE_COLORS.forEach((color, slot) => {
+      const wrap = d3.select(box).append("label").attr("class", "glass-select");
+      wrap.append("i").attr("class", "glass-select-dot").style("background", color);
+      const select = wrap.append("select").attr("aria-label", `Highlighted country ${slot + 1}`);
+      select.append("option").attr("value", "").text("None");
+      entities.forEach(e => select.append("option").attr("value", e).text(e));
+      select.on("change", function () {
+        DEFAULT_HIGHLIGHT[slot] = this.value;
+        syncOptions();
+        hideTooltip();
+        redrawers["#line-chart"]();
+      });
+    });
+  }
+  syncOptions();
+}
+
+
+// LOADS 
 // Each chart loads its own CSV, so a missing file only affects that chart.
 function showLoadError(selector, file, error) {
   console.error(`Could not draw the chart from data/${file}:`, error);
