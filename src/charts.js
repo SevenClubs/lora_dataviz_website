@@ -550,10 +550,11 @@ function drawWaffle(data, selectedLevel) {
   addIconLegend("#waffle-chart", STATUSES.map(k => [`${k}: ${formatPct(row[k])}%`, k]));
 }
 
-// 06. Line chart: share of AI job postings over time, one line per country
-// The countries to highlight are chosen with the select menus above the chart (one per colour slot)
-// All the other entities are drawn in light grey as context
-// Names must match the "Entity" column of the CSV exactly
+
+// 06. Line chart: share of AI job postings over time, one line per country.
+// The countries to highlight are chosen with the select menus above the chart (one per
+// colour slot). All the other entities are drawn in light grey as context.
+// Names must match the "Entity" column of the CSV exactly.
 const DEFAULT_HIGHLIGHT = ["Italy"];
 const LINE_COLORS = [palette.navy];
 
@@ -585,6 +586,7 @@ function drawLineChart(data) {
 
   const line = d3.line().x(d => x(d.year)).y(d => y(d.share));
 
+  // Grey lines first, highlighted ones on top.
   const ordered = [
     ...series.filter(s => !isHighlighted(s.entity)),
     ...series.filter(s => isHighlighted(s.entity))
@@ -598,7 +600,7 @@ function drawLineChart(data) {
     .transition().duration(350)
     .attr("stroke-opacity", d => isHighlighted(d.entity) ? 1 : .7);
 
-  // Points with tooltip
+  // Points with tooltip (also gives touch users something to tap).
   const points = ordered.flatMap(s => s.values);
   const dots = g.selectAll("circle.dot").data(points).join("circle")
     .attr("class", "dot")
@@ -616,14 +618,21 @@ function drawLineChart(data) {
     .text("No country highlighted: pick one from the menus above.");
 }
 
-// Builds the select menus
+// Builds the select menus (one per colour slot)
+// Called on every (re)draw, but the DOM is created and the events are bound only once.
 function initLineControls(data) {
   const box = document.querySelector("#line-selects");
   const entities = [...new Set(data.map(d => d.entity))].sort();
 
-  box.querySelectorAll("select").forEach((select, slot) => {
+  // Each country can be used in one slot only: disable it in the other menus.
+  function syncOptions() {
+    box.querySelectorAll("select").forEach((select, slot) => {
       select.value = DEFAULT_HIGHLIGHT[slot];
-  });
+      select.querySelectorAll("option").forEach(option => {
+        option.disabled = option.value !== "" && DEFAULT_HIGHLIGHT.includes(option.value) && DEFAULT_HIGHLIGHT[slot] !== option.value;
+      });
+    });
+  }
 
   if (!box.dataset.bound) {
     box.dataset.bound = "1";
@@ -643,10 +652,7 @@ function initLineControls(data) {
   }
   syncOptions();
 }
-}
 
-
-// LOADS 
 // Each chart loads its own CSV, so a missing file only affects that chart.
 function showLoadError(selector, file, error) {
   console.error(`Could not draw the chart from data/${file}:`, error);
