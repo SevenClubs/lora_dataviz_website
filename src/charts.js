@@ -624,7 +624,6 @@ function initLineControls(data) {
   box.querySelectorAll("select").forEach((select, slot) => {
       select.value = DEFAULT_HIGHLIGHT[slot];
   });
-}
 
   if (!box.dataset.bound) {
     box.dataset.bound = "1";
@@ -643,6 +642,7 @@ function initLineControls(data) {
     });
   }
   syncOptions();
+}
 }
 
 
