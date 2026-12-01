@@ -723,6 +723,11 @@ loadChart("#waffle-chart", "job_status_by_adoption.csv",
     updateAdoptionLevel(currentLevel);
   });
 
+// 06. Line chart
+loadChart("#line-chart", "share-artificial-intelligence-job-postings.csv",
+  d => ({ entity: d.Entity, year: +d.Year, share: +d.Share }),
+  data => { initLineControls(data); drawLineChart(data); });
+
 // Redraw the charts when the window width changes (rotation, split screen, desktop resize).
 // Height-only changes are ignored: mobile browsers fire them whenever the address bar
 // shows or hides while scrolling, and redrawing then would make the page jump.
