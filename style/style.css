@@ -78,3 +78,29 @@ h3,.eyebrow,.section-kicker,.chart-number{font-family:'Fira Sans',sans-serif}
   .chart-card{padding:14px 10px}
   .chart-copy h3{font-size:1.2rem}
 }
+
+
+/* ---------- Line chart controls: glass selects + Liquid Glass button ---------- */
+.line-controls{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin-top:16px}
+.line-selects{display:flex;flex-wrap:wrap;gap:10px}
+.glass-select{position:relative;isolation:isolate;display:inline-flex;align-items:center;gap:8px;padding:0 4px 0 14px;border:1px solid rgba(255,255,255,.9);border-radius:999px;background:linear-gradient(135deg,rgba(255,255,255,.6),rgba(185,211,231,.26));backdrop-filter:blur(20px) saturate(180%);-webkit-backdrop-filter:blur(20px) saturate(180%);box-shadow:0 6px 18px rgba(16,42,67,.1),inset 0 1px 2px rgba(255,255,255,.95),inset 0 -1px 2px rgba(47,107,154,.12);transition:box-shadow .3s,transform .3s}
+.glass-select:hover{box-shadow:0 8px 22px rgba(16,42,67,.15),inset 0 1px 2px #fff,inset 0 -1px 2px rgba(47,107,154,.16)}
+.glass-select:focus-within{outline:2px solid var(--blue);outline-offset:3px}
+.glass-select-dot{flex:none;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.9),0 1px 3px rgba(16,42,67,.25)}
+.glass-select select{appearance:none;-webkit-appearance:none;min-width:108px;padding:10px 30px 10px 2px;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23526d84' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center;color:var(--navy);font:600 .88rem 'Fira Sans',sans-serif;cursor:pointer}
+.glass-select select:focus{outline:none}
+.glass-select select option{color:var(--ink);font-weight:500}
+.glass-button{position:relative;isolation:isolate;overflow:hidden;display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border:1px solid rgba(255,255,255,.95);border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,.82),rgba(190,218,238,.45));backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);color:var(--navy);font:600 .9rem 'Fira Sans',sans-serif;cursor:pointer;box-shadow:0 8px 22px rgba(16,42,67,.14),inset 0 1px 2px #fff,inset 0 -2px 4px rgba(47,107,154,.16),0 0 14px rgba(255,255,255,.35);text-shadow:0 1px 0 rgba(255,255,255,.6);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.glass-button::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;background:linear-gradient(115deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 45%,rgba(255,255,255,.2) 100%);transform:translateX(-60%);transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.glass-button:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(16,42,67,.18),inset 0 1px 2px #fff,inset 0 -2px 4px rgba(47,107,154,.2),0 0 18px rgba(255,255,255,.5)}
+.glass-button:hover::before{transform:translateX(0)}
+.glass-button:active{transform:scale(.96);box-shadow:0 4px 12px rgba(16,42,67,.14),inset 0 1px 2px #fff,inset 0 -1px 2px rgba(47,107,154,.2)}
+.glass-button:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.glass-button-icon{display:inline-block;font-size:1.05rem;line-height:1;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.glass-button:hover .glass-button-icon{transform:rotate(-180deg)}
+@media(max-width:720px){
+  .line-selects{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .glass-select{min-height:44px}
+  .glass-select select{min-width:0;width:100%}
+  .glass-button{min-height:44px}
+}
