@@ -1,0 +1,775 @@
+,category,aioe
+0,Management,1.334246
+1,Management,0.5748773
+2,Management,1.294387
+3,Management,1.315032
+4,Management,1.26628
+5,Management,1.293689
+6,Management,0.7398278
+7,Management,1.059853
+8,Management,1.446232
+9,Management,0.5086878
+10,Management,1.423426
+11,Management,0.8907923
+12,Management,1.298235
+13,Management,1.320417
+14,Management,1.284423
+15,Management,-0.1443684
+16,Management,1.029139
+17,Management,0.838007
+18,Management,1.048811
+19,Management,1.461149
+20,Management,0.3541265
+21,Management,0.8370105
+22,Management,-0.1213112
+23,Management,0.3719018
+24,Management,0.8299207
+25,Management,0.4021726
+26,Management,1.260259
+27,Management,1.327906
+28,Management,0.8233757
+29,Management,1.215396
+30,Management,1.156153
+31,Management,1.030768
+32,Management,0.9646872
+33,Business and finance,1.068559
+34,Business and finance,0.7687054
+35,Business and finance,0.8188258
+36,Business and finance,1.509181
+37,Business and finance,1.274024
+38,Business and finance,0.6634955
+39,Business and finance,0.6981205
+40,Business and finance,1.367669
+41,Business and finance,1.36005
+42,Business and finance,-0.4354025
+43,Business and finance,1.334834
+44,Business and finance,1.297303
+45,Business and finance,1.432417
+46,Business and finance,0.3740207
+47,Business and finance,1.242567
+48,Business and finance,1.440985
+49,Business and finance,1.198409
+50,Business and finance,1.426757
+51,Business and finance,1.047687
+52,Business and finance,1.481956
+53,Business and finance,0.8413203
+54,Business and finance,1.502988
+55,Business and finance,1.345268
+56,Business and finance,1.380615
+57,Business and finance,1.400749
+58,Business and finance,1.326652
+59,Business and finance,1.526064
+60,Business and finance,1.385381
+61,Business and finance,1.385739
+62,Business and finance,1.36682
+63,Business and finance,1.29371
+64,Business and finance,1.361362
+65,Computer science and mathematics,1.154269
+66,Computer science and mathematics,1.19815
+67,Computer science and mathematics,1.250146
+68,Computer science and mathematics,1.271506
+69,Computer science and mathematics,1.200923
+70,Computer science and mathematics,1.283308
+71,Computer science and mathematics,1.089463
+72,Computer science and mathematics,1.284863
+73,Computer science and mathematics,0.7895315
+74,Computer science and mathematics,0.5803306
+75,Computer science and mathematics,0.299343
+76,Computer science and mathematics,0.7860606
+77,Computer science and mathematics,1.232705
+78,Computer science and mathematics,1.516474
+79,Computer science and mathematics,1.472319
+80,Computer science and mathematics,1.40002
+81,Computer science and mathematics,1.382724
+82,Computer science and mathematics,0.7559803
+83,Architecture and engineering,1.047142
+84,Architecture and engineering,1.034388
+85,Architecture and engineering,0.8169979
+86,Architecture and engineering,0.1460606
+87,Architecture and engineering,1.338738
+88,Architecture and engineering,0.9409636
+89,Architecture and engineering,0.9874239
+90,Architecture and engineering,1.341336
+91,Architecture and engineering,1.282867
+92,Architecture and engineering,1.141812
+93,Architecture and engineering,1.126725
+94,Architecture and engineering,0.6654578
+95,Architecture and engineering,1.343561
+96,Architecture and engineering,0.9948935
+97,Architecture and engineering,1.13787
+98,Architecture and engineering,0.5472173
+99,Architecture and engineering,1.037278
+100,Architecture and engineering,1.004709
+101,Architecture and engineering,1.34695
+102,Architecture and engineering,1.303009
+103,Architecture and engineering,1.247779
+104,Architecture and engineering,0.787566
+105,Architecture and engineering,0.9233925
+106,Architecture and engineering,0.910166
+107,Architecture and engineering,0.8410071
+108,Architecture and engineering,0.3909402
+109,Architecture and engineering,0.9323219
+110,Architecture and engineering,0.3515252
+111,Architecture and engineering,-0.3040507
+112,Architecture and engineering,0.0438054
+113,Architecture and engineering,0.6106679
+114,Architecture and engineering,-0.1192367
+115,Architecture and engineering,0.1941278
+116,Architecture and engineering,0.0852324
+117,Social sciences,1.041358
+118,Social sciences,0.7943575
+119,Social sciences,0.6320696
+120,Social sciences,0.752081
+121,Social sciences,0.9060509
+122,Social sciences,0.6955647
+123,Social sciences,0.3175953
+124,Social sciences,1.010193
+125,Social sciences,0.0690313
+126,Social sciences,-0.184381
+127,Social sciences,1.436287
+128,Social sciences,1.279928
+129,Social sciences,1.373737
+130,Social sciences,1.345736
+131,Social sciences,1.373917
+132,Social sciences,0.5011251
+133,Social sciences,1.032757
+134,Social sciences,1.014113
+135,Social sciences,0.7143481
+136,Social sciences,0.6405071
+137,Social sciences,1.140157
+138,Social sciences,1.403764
+139,Social sciences,1.42653
+140,Social sciences,1.456361
+141,Social sciences,1.402475
+142,Social sciences,1.389854
+143,Social sciences,1.411125
+144,Social sciences,1.227516
+145,Social sciences,0.6965665
+146,Social sciences,1.436298
+147,Social sciences,1.098921
+148,Social sciences,1.418863
+149,Social sciences,1.328048
+150,Social sciences,0.095719
+151,Social sciences,0.3012355
+152,Social sciences,0.0628057
+153,Social sciences,0.0832659
+154,Social sciences,0.1696743
+155,Social sciences,1.204652
+156,Social sciences,0.0169452
+157,Social sciences,0.2400518
+158,Social sciences,-0.6672396
+159,Social sciences,0.4501044
+160,Social services,1.030841
+161,Social services,0.9739287
+162,Social services,1.367434
+163,Social services,1.34239
+164,Social services,0.5025014
+165,Social services,0.7761707
+166,Social services,0.9339648
+167,Social services,1.119216
+168,Social services,0.691658
+169,Social services,0.5272448
+170,Social services,0.4652255
+171,Social services,0.0371229
+172,Social services,1.282559
+173,Social services,1.210922
+174,Legal,1.328783
+175,Legal,1.462973
+176,Legal,1.374714
+177,Legal,1.431593
+178,Legal,1.496494
+179,Legal,1.292055
+180,Legal,0.835246
+181,Legal,1.279954
+182,Education,1.349314
+183,Education,1.277778
+184,Education,1.338676
+185,Education,1.222022
+186,Education,1.351133
+187,Education,0.7546685
+188,Education,1.227677
+189,Education,1.260278
+190,Education,1.306156
+191,Education,1.333947
+192,Education,1.347519
+193,Education,1.044191
+194,Education,1.321694
+195,Education,1.308699
+196,Education,1.319012
+197,Education,1.318899
+198,Education,1.368397
+199,Education,1.33366
+200,Education,1.349229
+201,Education,0.924754
+202,Education,0.5170682
+203,Education,1.192988
+204,Education,1.386292
+205,Education,1.389999
+206,Education,1.35645
+207,Education,1.347327
+208,Education,0.7582769
+209,Education,1.347435
+210,Education,1.417833
+211,Education,1.33412
+212,Education,1.43749
+213,Education,1.363522
+214,Education,1.111356
+215,Education,1.211652
+216,Education,1.16489
+217,Education,0.1622185
+218,Education,0.0306372
+219,Education,0.3644047
+220,Education,0.8869491
+221,Education,1.286445
+222,Education,0.5199191
+223,Education,1.191325
+224,Education,0.3734505
+225,Education,0.3750564
+226,Education,0.7357486
+227,Education,1.296072
+228,Education,0.9587653
+229,Education,-0.6632917
+230,Education,1.348951
+231,Education,0.526352
+232,Education,1.32533
+233,Education,0.6765602
+234,Education,0.7366658
+235,Education,-0.0912107
+236,Education,1.037039
+237,Education,0.037965
+238,Education,0.4508702
+239,Education,0.8604031
+240,Education,1.301855
+241,Education,0.4516636
+242,"Arts, sports and media",1.02251
+243,"Arts, sports and media",-0.9295284
+244,"Arts, sports and media",-0.5690498
+245,"Arts, sports and media",0.7058651
+246,"Arts, sports and media",0.867039
+247,"Arts, sports and media",0.5801539
+248,"Arts, sports and media",-0.2718452
+249,"Arts, sports and media",0.7156958
+250,"Arts, sports and media",1.12168
+251,"Arts, sports and media",-1.001413
+252,"Arts, sports and media",-0.0519323
+253,"Arts, sports and media",0.1590935
+254,"Arts, sports and media",0.9388108
+255,"Arts, sports and media",-1.814336
+256,"Arts, sports and media",0.1168668
+257,"Arts, sports and media",-0.0325617
+258,"Arts, sports and media",-2.669758
+259,"Arts, sports and media",-1.575769
+260,"Arts, sports and media",0.8829641
+261,"Arts, sports and media",-0.0040058
+262,"Arts, sports and media",0.8493547
+263,"Arts, sports and media",0.6650665
+264,"Arts, sports and media",1.163517
+265,"Arts, sports and media",1.186679
+266,"Arts, sports and media",1.284927
+267,"Arts, sports and media",1.128221
+268,"Arts, sports and media",1.184001
+269,"Arts, sports and media",0.9879274
+270,"Arts, sports and media",1.111319
+271,"Arts, sports and media",-0.0117747
+272,"Arts, sports and media",0.1222249
+273,"Arts, sports and media",0.926126
+274,"Arts, sports and media",0.4715462
+275,"Arts, sports and media",-0.1680973
+276,"Arts, sports and media",-0.4470009
+277,"Arts, sports and media",0.985707
+278,Healthcare practitioners,-0.1911757
+279,Healthcare practitioners,-0.1813301
+280,Healthcare practitioners,-0.2389668
+281,Healthcare practitioners,0.1616631
+282,Healthcare practitioners,-0.1561403
+283,Healthcare practitioners,1.342809
+284,Healthcare practitioners,0.5040194
+285,Healthcare practitioners,0.6058705
+286,Healthcare practitioners,0.2349698
+287,Healthcare practitioners,1.031925
+288,Healthcare practitioners,1.046167
+289,Healthcare practitioners,0.2803215
+290,Healthcare practitioners,1.126144
+291,Healthcare practitioners,1.280753
+292,Healthcare practitioners,-0.0504534
+293,Healthcare practitioners,0.7086123
+294,Healthcare practitioners,0.1059147
+295,Healthcare practitioners,0.6279185
+296,Healthcare practitioners,0.1151615
+297,Healthcare practitioners,-0.3581922
+298,Healthcare practitioners,-0.2189393
+299,Healthcare practitioners,0.2190109
+300,Healthcare practitioners,-0.1880507
+301,Healthcare practitioners,1.146267
+302,Healthcare practitioners,-0.0331901
+303,Healthcare practitioners,-0.0749958
+304,Healthcare practitioners,0.2294097
+305,Healthcare practitioners,0.2413191
+306,Healthcare practitioners,0.1966265
+307,Healthcare practitioners,0.1900572
+308,Healthcare practitioners,0.6329063
+309,Healthcare practitioners,0.7109566
+310,Healthcare practitioners,0.2818067
+311,Healthcare practitioners,-0.1273315
+312,Healthcare practitioners,-0.416508
+313,Healthcare practitioners,-0.0909526
+314,Healthcare practitioners,-0.264054
+315,Healthcare practitioners,0.0855276
+316,Healthcare practitioners,-0.5559037
+317,Healthcare practitioners,-0.0727627
+318,Healthcare practitioners,-0.6863446
+319,Healthcare practitioners,-0.1260282
+320,Healthcare practitioners,0.0070256
+321,Healthcare practitioners,-0.2203484
+322,Healthcare practitioners,-0.1060473
+323,Healthcare practitioners,-0.4830476
+324,Healthcare practitioners,-0.3623179
+325,Healthcare practitioners,0.078734
+326,Healthcare practitioners,-0.5137373
+327,Healthcare practitioners,0.5738765
+328,Healthcare practitioners,0.1013966
+329,Healthcare practitioners,0.066577
+330,Healthcare practitioners,0.5648953
+331,Healthcare practitioners,-0.283854
+332,Healthcare practitioners,0.8349371
+333,Healthcare practitioners,0.3996866
+334,Healthcare practitioners,-0.3311363
+335,Healthcare practitioners,1.527667
+336,Healthcare practitioners,0.2295568
+337,Healthcare support,-0.644942
+338,Healthcare support,-0.496565
+339,Healthcare support,-0.9040212
+340,Healthcare support,-1.679232
+341,Healthcare support,-0.3153762
+342,Healthcare support,-0.7734322
+343,Healthcare support,-0.5308535
+344,Healthcare support,-0.8823265
+345,Healthcare support,-1.410233
+346,Healthcare support,-0.5268759
+347,Healthcare support,0.1497917
+348,Healthcare support,-0.7308648
+349,Healthcare support,1.06259
+350,Healthcare support,-0.1552654
+351,Healthcare support,-0.7735824
+352,Healthcare support,-0.2778475
+353,Healthcare support,0.1660077
+354,Protective service,-0.5584278
+355,Protective service,-0.1923298
+356,Protective service,-0.593021
+357,Protective service,-1.320232
+358,Protective service,0.062793
+359,Protective service,-0.2144127
+360,Protective service,-0.5103183
+361,Protective service,-0.8875365
+362,Protective service,0.2257696
+363,Protective service,-0.4585168
+364,Protective service,-0.6239931
+365,Protective service,-0.6681123
+366,Protective service,-0.8205515
+367,Protective service,-0.5946321
+368,Protective service,0.7483108
+369,Protective service,0.7283933
+370,Protective service,-0.3908421
+371,Protective service,-0.5699511
+372,Protective service,-0.4718385
+373,Protective service,-0.5068558
+374,Protective service,0.0764088
+375,Food and serving,-0.2676433
+376,Food and serving,-0.2575492
+377,Food and serving,-0.7131837
+378,Food and serving,-0.6360813
+379,Food and serving,-0.7867444
+380,Food and serving,-0.7418264
+381,Food and serving,-0.5933817
+382,Food and serving,-1.226416
+383,Food and serving,-0.6159883
+384,Food and serving,-0.5305266
+385,Food and serving,-0.4850956
+386,Food and serving,-0.9481003
+387,Food and serving,-0.7270206
+388,Food and serving,-1.927078
+389,Food and serving,-1.738612
+390,Food and serving,-0.0565477
+391,Cleaning and maintenance,-0.5854128
+392,Cleaning and maintenance,-0.5548871
+393,Cleaning and maintenance,-1.436201
+394,Cleaning and maintenance,-1.480657
+395,Cleaning and maintenance,-0.7255374
+396,Cleaning and maintenance,-1.824293
+397,Cleaning and maintenance,-0.8847935
+398,Cleaning and maintenance,-1.727035
+399,Personal care and service,1.128203
+400,Personal care and service,-0.1370162
+401,Personal care and service,0.4303075
+402,Personal care and service,-0.9167759
+403,Personal care and service,-0.8890408
+404,Personal care and service,0.0605832
+405,Personal care and service,0.4652752
+406,Personal care and service,-0.3786598
+407,Personal care and service,-0.2420959
+408,Personal care and service,-0.5246153
+409,Personal care and service,-0.4533608
+410,Personal care and service,-0.3454376
+411,Personal care and service,-0.7311451
+412,Personal care and service,-0.5445412
+413,Personal care and service,-0.1903759
+414,Personal care and service,-0.7294621
+415,Personal care and service,-0.6824517
+416,Personal care and service,-0.4596138
+417,Personal care and service,0.0335124
+418,Personal care and service,-0.905371
+419,Personal care and service,-0.2628396
+420,Personal care and service,-1.272015
+421,Personal care and service,0.855832
+422,Personal care and service,0.357096
+423,Personal care and service,0.6083829
+424,Personal care and service,-0.3834794
+425,Personal care and service,-0.5737774
+426,Personal care and service,-2.111948
+427,Personal care and service,-0.2441154
+428,Personal care and service,0.4746119
+429,Sales,0.0191826
+430,Sales,1.316195
+431,Sales,-0.2480887
+432,Sales,-0.0500926
+433,Sales,0.0784367
+434,Sales,-0.1184909
+435,Sales,0.0873069
+436,Sales,1.162588
+437,Sales,1.341258
+438,Sales,1.256298
+439,Sales,1.133598
+440,Sales,1.302674
+441,Sales,0.8911985
+442,Sales,0.8224681
+443,Sales,0.1235652
+444,Sales,-1.122021
+445,Sales,1.149681
+446,Sales,0.8649445
+447,Sales,1.145416
+448,Sales,1.118129
+449,Sales,1.107101
+450,Office and administrative support,1.038688
+451,Office and administrative support,0.9832644
+452,Office and administrative support,1.019712
+453,Office and administrative support,1.271991
+454,Office and administrative support,1.333455
+455,Office and administrative support,1.039749
+456,Office and administrative support,0.4026518
+457,Office and administrative support,1.257632
+458,Office and administrative support,1.487838
+459,Office and administrative support,0.4727723
+460,Office and administrative support,1.144877
+461,Office and administrative support,1.149758
+462,Office and administrative support,1.166267
+463,Office and administrative support,1.440296
+464,Office and administrative support,0.9562519
+465,Office and administrative support,1.226286
+466,Office and administrative support,0.2839743
+467,Office and administrative support,0.6063127
+468,Office and administrative support,1.297031
+469,Office and administrative support,0.2038919
+470,Office and administrative support,1.364395
+471,Office and administrative support,1.174998
+472,Office and administrative support,0.8388861
+473,Office and administrative support,1.353098
+474,Office and administrative support,1.013186
+475,Office and administrative support,0.227312
+476,Office and administrative support,1.405415
+477,Office and administrative support,-0.9591126
+478,Office and administrative support,0.9074452
+479,Office and administrative support,1.234523
+480,Office and administrative support,-0.9723772
+481,Office and administrative support,-0.5186997
+482,Office and administrative support,-1.064715
+483,Office and administrative support,-1.185001
+484,Office and administrative support,0.6999103
+485,Office and administrative support,-0.7463213
+486,Office and administrative support,-0.7892948
+487,Office and administrative support,-0.1860789
+488,Office and administrative support,1.079643
+489,Office and administrative support,1.014541
+490,Office and administrative support,1.217982
+491,Office and administrative support,1.099056
+492,Office and administrative support,0.7040519
+493,Office and administrative support,0.3108081
+494,Office and administrative support,0.6219606
+495,Office and administrative support,0.3437743
+496,Office and administrative support,1.240201
+497,Office and administrative support,-0.8184676
+498,Office and administrative support,0.9888986
+499,Office and administrative support,-0.5171404
+500,Office and administrative support,1.288375
+501,Office and administrative support,1.389965
+502,"Farming, fishing and forestry",-0.4791843
+503,"Farming, fishing and forestry",0.1704867
+504,"Farming, fishing and forestry",-1.044292
+505,"Farming, fishing and forestry",-1.370968
+506,"Farming, fishing and forestry",-1.145156
+507,"Farming, fishing and forestry",-1.601349
+508,"Farming, fishing and forestry",-1.108432
+509,"Farming, fishing and forestry",-1.513249
+510,"Farming, fishing and forestry",-1.304797
+511,"Farming, fishing and forestry",-1.064205
+512,"Farming, fishing and forestry",-1.795407
+513,"Farming, fishing and forestry",-1.003702
+514,"Farming, fishing and forestry",-0.4768305
+515,Construction and extraction,-0.3054048
+516,Construction and extraction,-1.097532
+517,Construction and extraction,-1.75434
+518,Construction and extraction,-1.714759
+519,Construction and extraction,-1.323631
+520,Construction and extraction,-1.564577
+521,Construction and extraction,-1.301024
+522,Construction and extraction,-1.748722
+523,Construction and extraction,-1.22543
+524,Construction and extraction,-1.777407
+525,Construction and extraction,-1.776065
+526,Construction and extraction,-1.622988
+527,Construction and extraction,-1.184739
+528,Construction and extraction,-1.220009
+529,Construction and extraction,-0.8815078
+530,Construction and extraction,-1.647971
+531,Construction and extraction,-1.540774
+532,Construction and extraction,-0.7796905
+533,Construction and extraction,-1.388901
+534,Construction and extraction,-1.618772
+535,Construction and extraction,-1.268615
+536,Construction and extraction,-1.58799
+537,Construction and extraction,-1.72753
+538,Construction and extraction,-1.225611
+539,Construction and extraction,-1.121219
+540,Construction and extraction,-1.755588
+541,Construction and extraction,-1.970997
+542,Construction and extraction,-1.752941
+543,Construction and extraction,-1.174972
+544,Construction and extraction,-1.780065
+545,Construction and extraction,-0.9441692
+546,Construction and extraction,-1.94229
+547,Construction and extraction,-1.425282
+548,Construction and extraction,-1.506896
+549,Construction and extraction,-2.04484
+550,Construction and extraction,-1.678876
+551,Construction and extraction,-1.89822
+552,Construction and extraction,0.2860245
+553,Construction and extraction,-0.8604742
+554,Construction and extraction,-1.902113
+555,Construction and extraction,-0.6887439
+556,Construction and extraction,-1.27909
+557,Construction and extraction,-1.39906
+558,Construction and extraction,-1.210591
+559,Construction and extraction,-0.9827304
+560,Construction and extraction,-0.8728439
+561,Construction and extraction,-1.415002
+562,Construction and extraction,-0.7737326
+563,Construction and extraction,-0.971916
+564,Construction and extraction,-0.7018391
+565,Construction and extraction,-0.773027
+566,Construction and extraction,-1.165492
+567,Construction and extraction,-1.200425
+568,Construction and extraction,-1.763494
+569,Construction and extraction,-1.618518
+570,Construction and extraction,-1.518977
+571,Construction and extraction,-1.543154
+572,"Installation, maintenance and repair",-0.0205169
+573,"Installation, maintenance and repair",-0.3458247
+574,"Installation, maintenance and repair",-0.6335382
+575,"Installation, maintenance and repair",-0.853048
+576,"Installation, maintenance and repair",-0.1728535
+577,"Installation, maintenance and repair",-0.8106341
+578,"Installation, maintenance and repair",-0.8303875
+579,"Installation, maintenance and repair",-0.4632031
+580,"Installation, maintenance and repair",-0.5522636
+581,"Installation, maintenance and repair",-0.7915968
+582,"Installation, maintenance and repair",-0.571284
+583,"Installation, maintenance and repair",-0.6926484
+584,"Installation, maintenance and repair",-0.6551197
+585,"Installation, maintenance and repair",-1.180589
+586,"Installation, maintenance and repair",-1.202285
+587,"Installation, maintenance and repair",-0.9547055
+588,"Installation, maintenance and repair",-1.010472
+589,"Installation, maintenance and repair",-1.20703
+590,"Installation, maintenance and repair",-1.169815
+591,"Installation, maintenance and repair",-1.448102
+592,"Installation, maintenance and repair",-0.8863602
+593,"Installation, maintenance and repair",-0.763721
+594,"Installation, maintenance and repair",-0.8941408
+595,"Installation, maintenance and repair",-0.9226068
+596,"Installation, maintenance and repair",-0.9244052
+597,"Installation, maintenance and repair",-1.550724
+598,"Installation, maintenance and repair",-1.383152
+599,"Installation, maintenance and repair",-0.7606913
+600,"Installation, maintenance and repair",-0.8491117
+601,"Installation, maintenance and repair",-0.9703799
+602,"Installation, maintenance and repair",-1.133177
+603,"Installation, maintenance and repair",-0.9735492
+604,"Installation, maintenance and repair",-1.266085
+605,"Installation, maintenance and repair",-1.237463
+606,"Installation, maintenance and repair",-1.081398
+607,"Installation, maintenance and repair",-1.083883
+608,"Installation, maintenance and repair",0.0546422
+609,"Installation, maintenance and repair",-0.2768838
+610,"Installation, maintenance and repair",-0.5306271
+611,"Installation, maintenance and repair",-0.2123996
+612,"Installation, maintenance and repair",-1.014408
+613,"Installation, maintenance and repair",-0.9709935
+614,"Installation, maintenance and repair",-0.7233995
+615,"Installation, maintenance and repair",-1.102728
+616,"Installation, maintenance and repair",-1.372839
+617,"Installation, maintenance and repair",-0.8657498
+618,"Installation, maintenance and repair",-1.414062
+619,"Installation, maintenance and repair",-1.221519
+620,"Installation, maintenance and repair",-0.858221
+621,"Installation, maintenance and repair",-1.346555
+622,"Installation, maintenance and repair",-0.5900791
+623,Production,-0.0845282
+624,Production,-0.8684706
+625,Production,-0.8289722
+626,Production,-0.6248807
+627,Production,-0.4977276
+628,Production,-0.9561453
+629,Production,-1.076307
+630,Production,-1.216496
+631,Production,-0.8305441
+632,Production,-0.2552991
+633,Production,-0.3852989
+634,Production,-0.9709924
+635,Production,-1.10563
+636,Production,-1.834668
+637,Production,-0.758859
+638,Production,-0.3791114
+639,Production,-0.5559894
+640,Production,-0.6737444
+641,Production,-0.0241824
+642,Production,-1.234352
+643,Production,-0.8046677
+644,Production,-1.08921
+645,Production,-1.036569
+646,Production,-0.7598132
+647,Production,-0.9901662
+648,Production,-1.06734
+649,Production,-0.8703219
+650,Production,-0.8675535
+651,Production,-1.167465
+652,Production,-1.00914
+653,Production,-0.7421977
+654,Production,-0.6131331
+655,Production,-1.740349
+656,Production,-1.146139
+657,Production,-0.74266
+658,Production,-0.5317897
+659,Production,-1.197596
+660,Production,-1.002411
+661,Production,-1.092486
+662,Production,-0.7221353
+663,Production,-0.8999876
+664,Production,-0.8809238
+665,Production,0.4107973
+666,Production,-0.7093881
+667,Production,-0.9062089
+668,Production,-1.054399
+669,Production,-1.950063
+670,Production,-0.9639661
+671,Production,-0.990912
+672,Production,-1.029855
+673,Production,-0.5987218
+674,Production,-0.4305268
+675,Production,-0.8609312
+676,Production,-1.022949
+677,Production,-1.241662
+678,Production,-1.392929
+679,Production,-0.8596925
+680,Production,-0.0831096
+681,Production,-1.313735
+682,Production,-1.327489
+683,Production,-1.197727
+684,Production,-0.7278869
+685,Production,-1.057897
+686,Production,-1.165031
+687,Production,-1.130357
+688,Production,0.7705302
+689,Production,0.5012214
+690,Production,-0.3482779
+691,Production,-0.5032496
+692,Production,-0.44501
+693,Production,-0.3831282
+694,Production,-0.2982082
+695,Production,-0.370036
+696,Production,-0.6702387
+697,Production,-0.511521
+698,Production,-0.9379141
+699,Production,-1.043476
+700,Production,-1.146524
+701,Production,-0.819664
+702,Production,-0.9479839
+703,Production,-1.079282
+704,Production,-1.042151
+705,Production,-0.9582346
+706,Production,-0.0293395
+707,Production,-0.1560197
+708,Production,0.0013206
+709,Production,-0.4949538
+710,Production,-0.5966759
+711,Production,-0.978608
+712,Production,-1.121331
+713,Production,-1.447553
+714,Production,-0.9705587
+715,Production,-0.6372312
+716,Production,-0.3615806
+717,Production,-1.311418
+718,Production,-1.141885
+719,Production,-0.9604952
+720,Production,-0.6395226
+721,Production,-1.183408
+722,Production,-0.8740445
+723,Production,-1.610915
+724,Production,-1.411304
+725,Production,-1.290964
+726,Transportation,-0.7091902
+727,Transportation,0.1160332
+728,Transportation,0.1466245
+729,Transportation,-0.2070626
+730,Transportation,-0.1817332
+731,Transportation,1.152798
+732,Transportation,0.4845738
+733,Transportation,-0.7621183
+734,Transportation,-0.8298703
+735,Transportation,-0.605453
+736,Transportation,-0.2977046
+737,Transportation,-0.7293087
+738,Transportation,-1.149057
+739,Transportation,-1.120501
+740,Transportation,-0.6322603
+741,Transportation,-0.4977403
+742,Transportation,-0.771071
+743,Transportation,-0.8320907
+744,Transportation,-1.217647
+745,Transportation,-0.4662731
+746,Transportation,-0.6155429
+747,Transportation,-1.150001
+748,Transportation,-0.4281868
+749,Transportation,-0.8871186
+750,Transportation,-0.5264951
+751,Transportation,-0.6322159
+752,Transportation,-0.8353891
+753,Transportation,-1.221489
+754,Transportation,0.3995872
+755,Transportation,-0.18376
+756,Transportation,-0.3752249
+757,Transportation,-0.7554432
+758,Transportation,-1.030619
+759,Transportation,-1.016648
+760,Transportation,-1.144356
+761,Transportation,-1.262688
+762,Transportation,-0.9781997
+763,Transportation,-1.39869
+764,Transportation,-1.629897
+765,Transportation,-1.709183
+766,Transportation,-1.037413
+767,Transportation,-1.51362
+768,Transportation,-0.6909992
+769,Transportation,-0.8422927
+770,Transportation,-1.091197
+771,Transportation,-1.283373
+772,Transportation,-1.351998
+773,Transportation,-1.38776
