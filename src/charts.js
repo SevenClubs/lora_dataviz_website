@@ -615,7 +615,7 @@ function drawLineChart(data) {
     .filter(([e]) => e !== "");
   if (legendEntries.length) addLegend("#line-chart", legendEntries);
   else d3.select("#line-chart").append("p").attr("class", "chart-caption")
-    .text("No country highlighted: pick one from the menus above.");
+    .text("No country highlighted: pick one from the menu above.");
 }
 
 // Builds the select menus (one per colour slot)
@@ -651,6 +651,161 @@ function initLineControls(data) {
     });
   }
   syncOptions();
+}
+
+// 07. Boxplot: AI occupational exposure (AIOE) per occupation category. Only the outliers are drawn as points.
+// Wide screens: vertical boxes. Narrow screens (< COMPACT_BP): horizontal boxes with wrapped
+// category names, same switch as the 100% stacked bar chart (section 04).
+
+// ---- Box colors: edit only this block ----------------------------------------------------
+// Each group colors a subset of categories (box, whiskers, median and outliers).
+// `categories` must match the names in category_exposure.csv exactly. A category listed in
+// no group gets BOXPLOT_DEFAULT; if listed twice, the first group wins. Typos are reported
+// in the browser console. With an empty list every box uses the default color and no legend is shown.
+const BOXPLOT_DEFAULT = { label: "Other categories", color: palette.navy };
+const BOXPLOT_GROUPS = [
+  // EXAMPLE groups: replace labels, colors and categories with the ones for your narration.
+  { label: "Technical occupations", color: palette.red,
+    categories: ["Computer science and mathematics", "Business and finance", "Legal", "Management", "Office and administrative support"] },
+  { label: "Manual occupations", color: palette.teal,
+    categories: ["Construction and extraction", "Cleaning and maintenance", "Farming, fishing and forestry", "Transportation", "Installation, maintenance and repair", "Production"] }
+];
+// -------------------------------------------------------------------------------------------
+
+function drawBoxplot(data) {
+  const node = document.querySelector("#boxplot");
+
+  const width = chartWidth(node);
+  const horizontal = width < COMPACT_BP;
+  const fmt = d3.format(".2f");
+
+  // ---- Summary statistics per category (Tukey boxplot) ----
+  // Box = Q1..Q3, line = median. Whiskers reach the most extreme value still inside
+  // 1.5 x IQR from the box; points beyond that are outliers.
+  const points = data.filter(d => d.category && Number.isFinite(d.aioe));
+  if (!points.length) return;
+
+  const stats = Array.from(d3.group(points, d => d.category), ([category, pts]) => {
+    const v = pts.map(p => p.aioe).sort(d3.ascending);
+    const q1 = d3.quantile(v, 0.25), median = d3.quantile(v, 0.5), q3 = d3.quantile(v, 0.75);
+    const lowFence = q1 - 1.5 * (q3 - q1), highFence = q3 + 1.5 * (q3 - q1);
+    return {
+      category, n: v.length, q1, median, q3, lowFence, highFence,
+      lo: d3.min(v.filter(x => x >= lowFence)), hi: d3.max(v.filter(x => x <= highFence))
+    };
+  }).sort((a, b) => d3.descending(a.median, b.median));          // most exposed first
+  const statsByCategory = new Map(stats.map(s => [s.category, s]));
+  const order = stats.map(s => s.category);
+  const outliers = points.filter(p => {
+    const s = statsByCategory.get(p.category);
+    return p.aioe < s.lowFence || p.aioe > s.highFence;
+  });
+
+  // ---- Colors per category ----
+  const groupOf = new Map();
+  BOXPLOT_GROUPS.forEach(group => group.categories.forEach(c => {
+    if (!statsByCategory.has(c)) console.warn(`Boxplot: "${c}" (group "${group.label}") is not a category in the data.`);
+    else if (!groupOf.has(c)) groupOf.set(c, group);
+  }));
+  const colorOf = c => (groupOf.get(c) || BOXPLOT_DEFAULT).color;
+
+  // ---- Layout ----
+  const margin = horizontal
+    ? { top: 6, right: 14, bottom: 26, left: 104 }
+    : { top: 12, right: 25, bottom: 150, left: 55 };
+  const innerW = width - margin.left - margin.right;
+  const innerH = horizontal ? order.length * 40 : 520 - margin.top - margin.bottom;
+  const height = margin.top + innerH + margin.bottom;
+  const g = makeSvg("#boxplot", width, height, margin);
+
+  // band = categories, val = AIOE values. Their pixel ranges swap with the orientation.
+  const band = d3.scaleBand().domain(order).range([0, horizontal ? innerH : innerW]).padding(0.3);
+  const val = d3.scaleLinear().domain(d3.extent(points, d => d.aioe)).nice()
+    .range(horizontal ? [0, innerW] : [innerH, 0]);
+
+  // Helpers that hide the orientation: pt() gives the [x, y] of a value `v` in category `c`,
+  // shifted by `off` pixels across the category axis.
+  const mid = c => band(c) + band.bandwidth() / 2;
+  const pt = (c, v, off = 0) => horizontal ? [val(v), mid(c) + off] : [mid(c) + off, val(v)];
+  const segment = (sel, ends) => sel
+    .attr("x1", d => ends(d)[0][0]).attr("y1", d => ends(d)[0][1])
+    .attr("x2", d => ends(d)[1][0]).attr("y2", d => ends(d)[1][1]);
+  const boxHalf = band.bandwidth() / 2;
+  const capHalf = boxHalf * 0.5;
+
+  // ---- Grid and zero line (AIOE is standardised, so 0 is the average) ----
+  const grid = g.append("g").attr("class", "grid");
+  if (horizontal) {
+    grid.attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(val).ticks(4).tickSize(-innerH).tickFormat(""));
+  } else {
+    grid.call(d3.axisLeft(val).ticks(6).tickSize(-innerW).tickFormat(""));
+  }
+  if (val.domain()[0] < 0 && val.domain()[1] > 0) {
+    segment(g.append("line"), () => horizontal
+      ? [[val(0), 0], [val(0), innerH]]
+      : [[0, val(0)], [innerW, val(0)]])
+      .attr("stroke", palette.slate).attr("stroke-width", 1).attr("stroke-dasharray", "4 3");
+  }
+
+  // ---- Whiskers, caps, boxes, medians ----
+  const whiskers = g.append("g").attr("stroke-width", 1.2);
+  segment(whiskers.selectAll(".whisker").data(stats).join("line").attr("class", "whisker"),
+    s => [pt(s.category, s.lo), pt(s.category, s.hi)])
+    .attr("stroke", s => colorOf(s.category));
+  ["lo", "hi"].forEach(end => {
+    segment(whiskers.selectAll(`.cap-${end}`).data(stats).join("line").attr("class", `cap-${end}`),
+      s => [pt(s.category, s[end], -capHalf), pt(s.category, s[end], capHalf)])
+      .attr("stroke", s => colorOf(s.category));
+  });
+
+  const boxes = g.selectAll(".box").data(stats).join("rect").attr("class", "box")
+    .each(function (s) {
+      const a = pt(s.category, s.q1, -boxHalf), b = pt(s.category, s.q3, boxHalf);
+      d3.select(this)
+        .attr("x", Math.min(a[0], b[0])).attr("y", Math.min(a[1], b[1]))
+        .attr("width", Math.abs(b[0] - a[0])).attr("height", Math.abs(b[1] - a[1]));
+    })
+    .attr("fill", s => colorOf(s.category)).attr("fill-opacity", 0.35)
+    .attr("stroke", s => colorOf(s.category)).attr("stroke-width", 1.2);
+
+  segment(g.selectAll(".median").data(stats).join("line").attr("class", "median"),
+    s => [pt(s.category, s.median, -boxHalf), pt(s.category, s.median, boxHalf)])
+    .attr("stroke", s => colorOf(s.category)).attr("stroke-width", 2.5);
+
+  // ---- Outliers (the only individual points shown) ----
+  const dots = g.selectAll(".outlier").data(outliers).join("circle").attr("class", "outlier")
+    .attr("cx", p => pt(p.category, p.aioe)[0])
+    .attr("cy", p => pt(p.category, p.aioe)[1])
+    .attr("r", 3.2)
+    .attr("fill", p => colorOf(p.category)).attr("fill-opacity", 0.85)
+    .attr("stroke", "#fff").attr("stroke-width", 0.6);
+
+  addTooltip(boxes, s => `<strong>${s.category}</strong><br>Median: ${fmt(s.median)}` +
+    `<br>Q1 to Q3: ${fmt(s.q1)} to ${fmt(s.q3)}<br>Whiskers: ${fmt(s.lo)} to ${fmt(s.hi)}<br>n = ${s.n}`);
+  addTooltip(dots, p => `<strong>${p.category}</strong><br>AIOE: ${fmt(p.aioe)} (outlier)`);
+
+  // ---- Axes ----
+  if (horizontal) {
+    const yAxis = g.append("g").attr("class", "axis")
+      .call(d3.axisLeft(band).tickSize(0).tickPadding(8));
+    yAxis.select(".domain").remove();
+    wrapAxisLabels(yAxis, 17);
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(val).ticks(4));
+  } else {
+    g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
+      .call(d3.axisBottom(band).tickSize(0))
+      .selectAll("text").attr("transform", "rotate(-40)").style("text-anchor", "end").attr("dx", "-.6em").attr("dy", ".2em");
+    g.append("g").attr("class", "axis").call(d3.axisLeft(val).ticks(6));
+  }
+
+  // ---- Legend: one entry per color group that has at least one category in the data ----
+  if (BOXPLOT_GROUPS.length) {
+    const used = [...BOXPLOT_GROUPS, BOXPLOT_DEFAULT]
+      .filter(group => order.some(c => (groupOf.get(c) || BOXPLOT_DEFAULT) === group));
+    addLegend("#boxplot", used.map(group => [group.label, group.color]));
+  }
 }
 
 // Each chart loads its own CSV, so a missing file only affects that chart.
@@ -733,6 +888,11 @@ loadChart("#waffle-chart", "job_status_by_adoption.csv",
 loadChart("#line-chart", "share-artificial-intelligence-job-postings.csv",
   d => ({ entity: d.Entity, year: +d.Year, share: +d.Share }),
   data => { initLineControls(data); drawLineChart(data); });
+
+// 07. Boxplot
+loadChart("#boxplot", "category_exposure.csv",
+  d => ({ category: d.category, aioe: +d.aioe }),
+  drawBoxplot);
 
 // Redraw the charts when the window width changes (rotation, split screen, desktop resize).
 // Height-only changes are ignored: mobile browsers fire them whenever the address bar
