@@ -59,6 +59,8 @@ Possible questions linked to the dataset are "Is the public biased against AI-ge
 - [Anthropic](https://huggingface.co/datasets/Anthropic/EconomicIndex/tree/main/labor_market_impacts)
 - [GenAI exposure scores for ISCO-08 occupations](https://github.com/pgmyrek/2025_GenAI_scores_ISCO08/tree/main)
 - [Time dataset](https://archive.ourworldindata.org/20261102-112946/grapher/share-artificial-intelligence-job-postings.html)
+- [Indeed Hiring Lab - Wage tracker](https://github.com/hiring-lab/indeed-wage-tracker/)
+- [GitHub - AIOE](https://github.com/AIOE-Data/AIOE)
 
 ## Plots for assignment 1
 
