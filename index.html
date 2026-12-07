@@ -142,7 +142,7 @@
       <div class="section-shell section-heading">
         <p class="section-kicker">03 / Time dependencies and distributions</p>
         <h2>AI in the job market over time</h2>
-        <p>How the share of AI-related job postings and the salaries of AI jobs have changed over the years, and how exposed each occupation is.</p>
+        <p>How the share of AI-related job postings has changed over the years, what drives the salaries of AI jobs, and how exposed each occupation is.</p>
         <p class="touch-hint">Tap any point to see its exact value.</p>
       </div>
 
@@ -165,22 +165,22 @@
         <article class="chart-card chart-card-wide">
           <div class="chart-copy">
             <p class="chart-number">07 - Line chart</p>
-            <h3>AI jobs pay about the same in every sector, and the pay barely moves over time</h3>
-            <p>This chart shows the average salary of AI job postings in each of 15 sectors, month by month, from
-              January 2024 to April 2025 (3-month average). The lines stay close together, between about $106,000
-              and $125,000, and the average across all postings hardly changes over the period. A few sectors
-              drift by roughly $10,000, up in Technology and down in Automotive, but each sector has only 40 to 85
-              postings per month, so these moves may be random noise. Over the whole period the averages go from
-              $113,000 in Gaming to $118,000 in Consulting, so in this dataset pay depends on experience and on
-              the country of the company much more than on the sector. The dataset looks synthetic, so it should
+            <h3>In AI jobs, pay follows experience, not degrees</h3>
+            <p>This chart shows the average salary of AI job postings by the years of experience they ask for,
+              with one line for each required education level. The lines rise in steps: about $63,000 for 0 to 1
+              years, $88,000 for 2 to 4, $122,000 for 5 to 9 and $188,000 from 10 years on, after which pay stays
+              flat. The four education lines almost overlap: a PhD is not paid more than an Associate degree
+              for the same experience, and the small gaps between them change from year to year, so they look
+              like noise. So in this dataset employers pay for accumulated human experience, not for diplomas.
+              The steps match the dataset's four experience levels, and the data looks synthetic, so it should
               not be read as a picture of the real job market.</p>
-            <p class="interaction-guide">Pick a sector from the menu and it is highlighted in colour, while all the
-              other sectors stay in grey as context.</p>
+            <p class="interaction-guide">Pick an education level from the menu and it is highlighted in colour,
+              while the other levels are faded as context.</p>
             <div class="line-controls">
-              <div class="line-selects" id="salary-selects" role="group" aria-label="Sector to highlight"></div>
+              <div class="line-selects" id="salary-selects" role="group" aria-label="Education level to highlight"></div>
             </div>
           </div>
-          <div id="salary-line-chart" class="chart" role="img" aria-label="Line chart showing the monthly average salary of AI job postings by sector"></div>
+          <div id="salary-line-chart" class="chart" role="img" aria-label="Line chart showing the average salary of AI job postings by years of experience, for each education level"></div>
           <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/bismasajjad/global-ai-job-market-and-salary-trends-2025">Kaggle - Global AI Job Market and Salary Trends 2025</a> - might be synthetic data!</p>
         </article>
 
