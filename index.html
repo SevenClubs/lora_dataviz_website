@@ -142,7 +142,7 @@
       <div class="section-shell section-heading">
         <p class="section-kicker">03 / Time dependencies and distributions</p>
         <h2>AI in the job market over time</h2>
-        <p>How the share of AI-related job postings and posted wages have changed over the years, and how exposed each occupation is.</p>
+        <p>How the share of AI-related job postings and the salaries of AI jobs have changed over the years, and how exposed each occupation is.</p>
         <p class="touch-hint">Tap any point to see its exact value.</p>
       </div>
 
@@ -165,20 +165,23 @@
         <article class="chart-card chart-card-wide">
           <div class="chart-copy">
             <p class="chart-number">07 - Line chart</p>
-            <h3>Posted wage growth surged in 2021-22 and has cooled since</h3>
-            <p>This chart shows the year-over-year growth of posted wages in the United States, one line per
-              sector (3-month average). Every sector followed the same wave: growth peaked around early 2022,
-              with an average close to 10%, and has been slowing down ever since. The size of the surge was not
-              equal, though: low-paid service jobs such as food preparation reached up to 15%, while healthcare
-              fields like therapy or dental stayed much lower.</p>
-            <p class="interaction-guide">Pick a sector from the menu and it is highlighted in colour,
-              while all the other sectors stay in grey as context.</p>
+            <h3>AI jobs pay about the same in every sector, and the pay barely moves over time</h3>
+            <p>This chart shows the average salary of AI job postings in each of 15 sectors, month by month, from
+              January 2024 to April 2025 (3-month average). The lines stay close together, between about $106,000
+              and $125,000, and the average across all postings hardly changes over the period. A few sectors
+              drift by roughly $10,000, up in Technology and down in Automotive, but each sector has only 40 to 85
+              postings per month, so these moves may be random noise. Over the whole period the averages go from
+              $113,000 in Gaming to $118,000 in Consulting, so in this dataset pay depends on experience and on
+              the country of the company much more than on the sector. The dataset looks synthetic, so it should
+              not be read as a picture of the real job market.</p>
+            <p class="interaction-guide">Pick a sector from the menu and it is highlighted in colour, while all the
+              other sectors stay in grey as context.</p>
             <div class="line-controls">
-              <div class="line-selects" id="wage-line-selects" role="group" aria-label="Sectors to highlight"></div>
+              <div class="line-selects" id="salary-selects" role="group" aria-label="Sector to highlight"></div>
             </div>
           </div>
-          <div id="wage-line-chart" class="chart" role="img" aria-label="Line chart showing the yearly growth of posted wages over time by sector"></div>
-          <p class="source-ref">Source dataset: <a href="https://github.com/hiring-lab/indeed-wage-tracker/">GitHub - Indeed Hiring Lab Wage Tracker</a></p>
+          <div id="salary-line-chart" class="chart" role="img" aria-label="Line chart showing the monthly average salary of AI job postings by sector"></div>
+          <p class="source-ref">Source dataset: <a href="https://www.kaggle.com/datasets/bismasajjad/global-ai-job-market-and-salary-trends-2025">Kaggle - Global AI Job Market and Salary Trends 2025</a> - might be synthetic data!</p>
         </article>
 
         <article class="chart-card chart-card-wide">
