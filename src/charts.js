@@ -653,86 +653,93 @@ function initLineControls(data) {
   syncOptions();
 }
 
-// 07. Line chart: average salary of AI job postings by sector (industry), month by month.
-// The sector chosen in the select menu above the chart is highlighted; all the others are drawn in
-// light grey as context. Names must match the "industry" column of the CSV exactly.
-let SALARY_HIGHLIGHT = "Technology";
-const parseMonth = d3.timeParse("%Y-%m");
-const formatMonth = d3.timeFormat("%b %Y");
+// 07. Line chart: average salary of AI job postings by years of experience, one line per required
+// education level. The x axis is not time: years of experience is an ordered number, so lines are fine.
+// The level chosen in the menu above the chart is highlighted; the others stay faded as context.
+// Names must match the "education" column of the CSV exactly.
+const EDUCATION_LEVELS = ["Associate", "Bachelor", "Master", "PhD"];
+const educationColors = { Associate: palette.lightBlue, Bachelor: palette.teal, Master: palette.gold, PhD: palette.navy };
+const EXPERIENCE_STEPS = [2, 5, 10];      // where the pay jumps (guide lines)
+let EDUCATION_HIGHLIGHT = "";             // "" = all four levels in full colour
 const formatUsd = d3.format("$,.0f");
 
 function drawSalaryLineChart(data) {
   const node = document.querySelector("#salary-line-chart");
   const width = chartWidth(node);
   const compact = width < COMPACT_BP;
-  const margin = {top: 10, right: compact ? 10 : 30, bottom: 38, left: compact ? 50 : 70};
+  const margin = {top: 22, right: compact ? 10 : 30, bottom: 44, left: compact ? 50 : 70};
   const height = compact ? 320 : 420;
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
   const g = makeSvg("#salary-line-chart", width, height, margin);
 
-  // The 3-month average is empty for the first two months of each sector.
-  const series = d3.groups(data.filter(d => d.avg !== null), d => d.sector)
-    .map(([sector, values]) => ({ sector, values: values.sort((a, b) => a.month - b.month) }));
+  const series = EDUCATION_LEVELS.map(level => ({
+    level, values: data.filter(d => d.education === level).sort((a, b) => a.years - b.years)
+  }));
+  const isFaded = level => EDUCATION_HIGHLIGHT !== "" && level !== EDUCATION_HIGHLIGHT;
 
-  const isHighlighted = sector => sector === SALARY_HIGHLIGHT;
-  const colorOf = sector => isHighlighted(sector) ? palette.navy : palette.lightBlue;
-
-  // The axis starts at zero on purpose: the lines are close together, and they should look that way.
-  const x = d3.scaleTime().domain(d3.extent(data, d => d.month)).range([0, innerW]);
+  // The axis starts at zero on purpose: the four lines are close together, and they should look that way.
+  const x = d3.scaleLinear().domain(d3.extent(data, d => d.years)).range([0, innerW]);
   const y = d3.scaleLinear().domain([0, d3.max(data, d => d.avg)]).nice().range([innerH, 0]);
 
   g.append("g").attr("class", "grid")
     .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
-    .call(d3.axisBottom(x).ticks(compact ? 4 : 8).tickFormat(d3.timeFormat("%b %Y")));
+    .call(d3.axisBottom(x).ticks(compact ? 5 : 10).tickFormat(d3.format("d")));
   g.append("g").attr("class", "axis")
     .call(d3.axisLeft(y).ticks(5).tickFormat(d => d === 0 ? "$0" : d3.format("$.2s")(d)));
+  g.append("text").attr("class", "axis-title").attr("x", innerW / 2).attr("y", innerH + 38)
+    .attr("text-anchor", "middle").attr("fill", palette.ink).style("font-size", "12px")
+    .text("Years of experience required");
 
-  const line = d3.line().x(d => x(d.month)).y(d => y(d.avg));
+  // Dashed guide lines where the pay jumps.
+  const steps = g.selectAll("g.step").data(EXPERIENCE_STEPS).join("g").attr("class", "step");
+  steps.append("line").attr("x1", d => x(d)).attr("x2", d => x(d)).attr("y1", 0).attr("y2", innerH)
+    .attr("stroke", palette.slate).attr("stroke-dasharray", "3 4").attr("stroke-opacity", .7);
+  steps.append("text").attr("x", d => x(d) + 4).attr("y", -8).attr("fill", palette.slate)
+    .style("font-size", "11px").text(d => `${d} years`);
 
-  // Grey lines first, the highlighted one on top.
-  const ordered = [
-    ...series.filter(s => !isHighlighted(s.sector)),
-    ...series.filter(s => isHighlighted(s.sector))
-  ];
+  const line = d3.line().x(d => x(d.years)).y(d => y(d.avg));
+
+  // Faded lines first, the highlighted ones on top.
+  const ordered = [...series.filter(s => isFaded(s.level)), ...series.filter(s => !isFaded(s.level))];
   g.selectAll("path.line").data(ordered).join("path")
     .attr("class", "line").attr("fill", "none")
-    .attr("stroke", d => colorOf(d.sector))
-    .attr("stroke-width", d => isHighlighted(d.sector) ? 2.5 : 1.2)
+    .attr("stroke", d => isFaded(d.level) ? palette.lightBlue : educationColors[d.level])
+    .attr("stroke-width", d => EDUCATION_HIGHLIGHT === d.level ? 3 : 2)
     .attr("stroke-opacity", 0)
     .attr("d", d => line(d.values))
     .transition().duration(350)
-    .attr("stroke-opacity", d => isHighlighted(d.sector) ? 1 : .7);
+    .attr("stroke-opacity", d => isFaded(d.level) ? .45 : .9);
 
-  // Points with tooltip (also gives touch users something to tap).
-  // The highlighted sector gets visible dots, the grey ones are invisible but still tappable.
+  // Points with tooltip (also gives touch users something to tap). Faded lines keep invisible tappable dots.
   const points = ordered.flatMap(s => s.values);
   const dots = g.selectAll("circle.dot").data(points).join("circle")
     .attr("class", "dot")
-    .attr("cx", d => x(d.month)).attr("cy", d => y(d.avg)).attr("r", 3)
-    .attr("fill", d => colorOf(d.sector))
-    .attr("fill-opacity", d => isHighlighted(d.sector) ? 1 : 0);
-  addTooltip(dots, d => `<strong>${d.sector}</strong><br>${formatMonth(d.month)}<br>` +
-    `Average salary (3-month avg): ${formatUsd(d.avg)}<br>` +
-    `Month alone: ${formatUsd(d.raw)} (${d.postings} postings)`);
+    .attr("cx", d => x(d.years)).attr("cy", d => y(d.avg)).attr("r", 3.5)
+    .attr("fill", d => educationColors[d.education])
+    .attr("fill-opacity", d => isFaded(d.education) ? 0 : 1);
+  addTooltip(dots, d => `<strong>${d.education}</strong><br>${d.years} years of experience<br>` +
+    `Average salary: ${formatUsd(d.avg)}<br>(${d.postings} postings)`);
 
-  addLegend("#salary-line-chart", [[SALARY_HIGHLIGHT, palette.navy], ["Other sectors", palette.lightBlue]]);
+  addLegend("#salary-line-chart", EDUCATION_HIGHLIGHT === ""
+    ? EDUCATION_LEVELS.map(l => [l, educationColors[l]])
+    : [[EDUCATION_HIGHLIGHT, educationColors[EDUCATION_HIGHLIGHT]], ["Other levels", palette.lightBlue]]);
 }
 
-// Builds the select menu (sector to highlight). The DOM and the event are created only once.
-function initSalaryControls(data) {
+// Builds the select menu (education level to highlight). The DOM and the event are created only once.
+function initSalaryControls() {
   const box = document.querySelector("#salary-selects");
   if (box.dataset.bound) return;
   box.dataset.bound = "1";
-  const sectors = [...new Set(data.map(d => d.sector))].sort();
   const wrap = d3.select(box).append("label").attr("class", "glass-select");
   wrap.append("i").attr("class", "glass-select-dot").style("background", palette.navy);
-  const select = wrap.append("select").attr("aria-label", "Highlighted sector");
-  sectors.forEach(sector => select.append("option").attr("value", sector).text(sector));
-  select.property("value", SALARY_HIGHLIGHT);
+  const select = wrap.append("select").attr("aria-label", "Highlighted education level");
+  select.append("option").attr("value", "").text("All education levels");
+  EDUCATION_LEVELS.forEach(level => select.append("option").attr("value", level).text(level));
+  select.property("value", EDUCATION_HIGHLIGHT);
   select.on("change", function () {
-    SALARY_HIGHLIGHT = this.value;
+    EDUCATION_HIGHLIGHT = this.value;
     hideTooltip();
     redrawers["#salary-line-chart"]();
   });
@@ -974,13 +981,18 @@ loadChart("#line-chart", "share-artificial-intelligence-job-postings.csv",
   d => ({ entity: d.Entity, year: +d.Year, share: +d.Share }),
   data => { initLineControls(data); drawLineChart(data); });
 
-// 07. Line chart: average salary of AI jobs by sector (with the sector menu)
-loadChart("#salary-line-chart", "ai_job_salary_by_industry.csv",
-  d => ({
-    sector: d.industry, month: parseMonth(d.month), postings: +d.postings, raw: +d.avg_salary,
-    avg: d.avg_salary_3mo === "" ? null : +d.avg_salary_3mo      // empty for the first 2 months
-  }),
-  data => { initSalaryControls(data); drawSalaryLineChart(data); });
+// 07. Line chart: average salary of AI jobs by years of experience and education (with the education menu)
+// The cleaned dataset (one row per job posting) is averaged here, in the browser.
+loadChart("#salary-line-chart", "ai_job_dataset_clean.csv",
+  d => ({ years: +d.years_experience, education: d.education_required, salary: +d.salary_usd }),
+  rows => {
+    const data = d3.rollups(rows, v => ({ avg: d3.mean(v, d => d.salary), postings: v.length }),
+        d => d.years, d => d.education)
+      .flatMap(([years, byEducation]) => byEducation.map(([education, m]) =>
+        ({ years, education, avg: m.avg, postings: m.postings })));
+    initSalaryControls();
+    drawSalaryLineChart(data);
+  });
 
 // 08. Boxplot
 loadChart("#boxplot", "category_exposure.csv",
