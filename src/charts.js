@@ -653,45 +653,45 @@ function initLineControls(data) {
   syncOptions();
 }
 
-// 07. Line chart: year-over-year growth of posted wages, by sector.
-// Same logic as chart 06: the sectors to highlight are chosen with the select menus above the
-// chart (one per colour slot) and all the other sectors are drawn in light grey as context.
-// Names must match the "sector" column of the CSV exactly.
-const WAGE_HIGHLIGHT = ["Nursing"];
-const WAGE_COLORS = [palette.navy];
+// 07. Line chart: average salary of AI job postings by sector (industry), month by month.
+// The sector chosen in the select menu above the chart is highlighted; all the others are drawn in
+// light grey as context. Names must match the "industry" column of the CSV exactly.
+let SALARY_HIGHLIGHT = "Technology";
 const parseMonth = d3.timeParse("%Y-%m");
 const formatMonth = d3.timeFormat("%b %Y");
+const formatUsd = d3.format("$,.0f");
 
-function drawWageLineChart(data) {
-  const node = document.querySelector("#wage-line-chart");
+function drawSalaryLineChart(data) {
+  const node = document.querySelector("#salary-line-chart");
   const width = chartWidth(node);
   const compact = width < COMPACT_BP;
-  const margin = {top: 10, right: compact ? 10 : 30, bottom: 38, left: compact ? 45 : 65};
+  const margin = {top: 10, right: compact ? 10 : 30, bottom: 38, left: compact ? 50 : 70};
   const height = compact ? 320 : 420;
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
-  const g = makeSvg("#wage-line-chart", width, height, margin);
+  const g = makeSvg("#salary-line-chart", width, height, margin);
 
   // The 3-month average is empty for the first two months of each sector.
   const series = d3.groups(data.filter(d => d.avg !== null), d => d.sector)
     .map(([sector, values]) => ({ sector, values: values.sort((a, b) => a.month - b.month) }));
 
-  const isHighlighted = s => s !== "" && WAGE_HIGHLIGHT.includes(s);
-  const colorOf = s => isHighlighted(s) ? WAGE_COLORS[WAGE_HIGHLIGHT.indexOf(s)] : palette.lightBlue;
+  const isHighlighted = sector => sector === SALARY_HIGHLIGHT;
+  const colorOf = sector => isHighlighted(sector) ? palette.navy : palette.lightBlue;
 
+  // The axis starts at zero on purpose: the lines are close together, and they should look that way.
   const x = d3.scaleTime().domain(d3.extent(data, d => d.month)).range([0, innerW]);
   const y = d3.scaleLinear().domain([0, d3.max(data, d => d.avg)]).nice().range([innerH, 0]);
 
   g.append("g").attr("class", "grid")
     .call(d3.axisLeft(y).ticks(5).tickSize(-innerW).tickFormat(""));
   g.append("g").attr("class", "axis").attr("transform", `translate(0,${innerH})`)
-    .call(d3.axisBottom(x).ticks(compact ? 4 : 8).tickFormat(d3.timeFormat("%Y")));
+    .call(d3.axisBottom(x).ticks(compact ? 4 : 8).tickFormat(d3.timeFormat("%b %Y")));
   g.append("g").attr("class", "axis")
-    .call(d3.axisLeft(y).ticks(5).tickFormat(d => formatPct(d) + "%"));
+    .call(d3.axisLeft(y).ticks(5).tickFormat(d => d === 0 ? "$0" : d3.format("$.2s")(d)));
 
   const line = d3.line().x(d => x(d.month)).y(d => y(d.avg));
 
-  // Grey lines first, highlighted ones on top.
+  // Grey lines first, the highlighted one on top.
   const ordered = [
     ...series.filter(s => !isHighlighted(s.sector)),
     ...series.filter(s => isHighlighted(s.sector))
@@ -706,58 +706,36 @@ function drawWageLineChart(data) {
     .attr("stroke-opacity", d => isHighlighted(d.sector) ? 1 : .7);
 
   // Points with tooltip (also gives touch users something to tap).
-  // Highlighted sectors get a dot for every month, the grey ones are invisible but still tappable.
+  // The highlighted sector gets visible dots, the grey ones are invisible but still tappable.
   const points = ordered.flatMap(s => s.values);
   const dots = g.selectAll("circle.dot").data(points).join("circle")
     .attr("class", "dot")
-    .attr("cx", d => x(d.month)).attr("cy", d => y(d.avg))
-    .attr("r", 3)
+    .attr("cx", d => x(d.month)).attr("cy", d => y(d.avg)).attr("r", 3)
     .attr("fill", d => colorOf(d.sector))
     .attr("fill-opacity", d => isHighlighted(d.sector) ? 1 : 0);
   addTooltip(dots, d => `<strong>${d.sector}</strong><br>${formatMonth(d.month)}<br>` +
-    `Posted wage growth (3-month avg): ${formatPct(d.avg)}%<br>` +
-    `Monthly value: ${formatPct(d.raw)}%`);
+    `Average salary (3-month avg): ${formatUsd(d.avg)}<br>` +
+    `Month alone: ${formatUsd(d.raw)} (${d.postings} postings)`);
 
-  const legendEntries = WAGE_HIGHLIGHT
-    .map((s, i) => [s, WAGE_COLORS[i]])
-    .filter(([s]) => s !== "");
-  if (legendEntries.length) addLegend("#wage-line-chart", legendEntries);
-  else d3.select("#wage-line-chart").append("p").attr("class", "chart-caption")
-    .text("No sector highlighted: pick one from the menu above.");
+  addLegend("#salary-line-chart", [[SALARY_HIGHLIGHT, palette.navy], ["Other sectors", palette.lightBlue]]);
 }
 
-// Builds the select menus (one per colour slot).
-// Called on every (re)draw, but the DOM is created and the events are bound only once.
-function initWageControls(data) {
-  const box = document.querySelector("#wage-line-selects");
+// Builds the select menu (sector to highlight). The DOM and the event are created only once.
+function initSalaryControls(data) {
+  const box = document.querySelector("#salary-selects");
+  if (box.dataset.bound) return;
+  box.dataset.bound = "1";
   const sectors = [...new Set(data.map(d => d.sector))].sort();
-
-    function syncOptions() {
-    box.querySelectorAll("select").forEach((select, slot) => {
-      select.value = WAGE_HIGHLIGHT[slot];
-      select.querySelectorAll("option").forEach(option => {
-        option.disabled = option.value !== "" && WAGE_HIGHLIGHT.includes(option.value) && WAGE_HIGHLIGHT[slot] !== option.value;
-      });
-    });
-  }
-
-  if (!box.dataset.bound) {
-    box.dataset.bound = "1";
-    WAGE_COLORS.forEach((color, slot) => {
-      const wrap = d3.select(box).append("label").attr("class", "glass-select");
-      wrap.append("i").attr("class", "glass-select-dot").style("background", color);
-      const select = wrap.append("select").attr("aria-label", `Highlighted sector ${slot + 1}`);
-      select.append("option").attr("value", "").text("None");
-      sectors.forEach(s => select.append("option").attr("value", s).text(s));
-      select.on("change", function () {
-        WAGE_HIGHLIGHT[slot] = this.value;
-        syncOptions();
-        hideTooltip();
-        redrawers["#wage-line-chart"]();
-      });
-    });
-  }
-  syncOptions();
+  const wrap = d3.select(box).append("label").attr("class", "glass-select");
+  wrap.append("i").attr("class", "glass-select-dot").style("background", palette.navy);
+  const select = wrap.append("select").attr("aria-label", "Highlighted sector");
+  sectors.forEach(sector => select.append("option").attr("value", sector).text(sector));
+  select.property("value", SALARY_HIGHLIGHT);
+  select.on("change", function () {
+    SALARY_HIGHLIGHT = this.value;
+    hideTooltip();
+    redrawers["#salary-line-chart"]();
+  });
 }
 
 // 08. Boxplot: AI occupational exposure (AIOE) per occupation category. Only the outliers are drawn as points.
@@ -996,13 +974,13 @@ loadChart("#line-chart", "share-artificial-intelligence-job-postings.csv",
   d => ({ entity: d.Entity, year: +d.Year, share: +d.Share }),
   data => { initLineControls(data); drawLineChart(data); });
 
-// 07. Line chart: posted wage growth by sector (with the sector menus)
-loadChart("#wage-line-chart", "wage_growth_by_sector.csv",
+// 07. Line chart: average salary of AI jobs by sector (with the sector menu)
+loadChart("#salary-line-chart", "ai_job_salary_by_industry.csv",
   d => ({
-    sector: d.sector, month: parseMonth(d.month), raw: +d.wage_growth,
-    avg: d.wage_growth_3mo === "" ? null : +d.wage_growth_3mo   // empty for the first 2 months
+    sector: d.industry, month: parseMonth(d.month), postings: +d.postings, raw: +d.avg_salary,
+    avg: d.avg_salary_3mo === "" ? null : +d.avg_salary_3mo      // empty for the first 2 months
   }),
-  data => { initWageControls(data); drawWageLineChart(data); });
+  data => { initSalaryControls(data); drawSalaryLineChart(data); });
 
 // 08. Boxplot
 loadChart("#boxplot", "category_exposure.csv",
