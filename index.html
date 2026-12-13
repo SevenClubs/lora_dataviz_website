@@ -199,6 +199,39 @@
         </article>
       </div>
     </section>
+
+    <section class="analysis-section">
+      <div class="section-shell section-heading">
+        <p class="section-kicker">04 / Spatial data and maps</p>
+        <h2>Automation vs. Augmentation</h2>
+        <p>How do people use LLMs? Are they helping people or are they doing the job?</p>
+        <p class="touch-hint">Tap any region to see its exact value.</p>
+      </div>
+
+      <div class="chart-grid">
+        <article class="chart-card chart-card-wide">
+          <div class="chart-copy">
+            <p class="chart-number">10 - Diverging choropleth</p>
+            <h3>The bigger the usage, the more augmentation prevails over automation</h3>
+            <p>The map shows in which countries augmentation tasks prevail over complete automation within 
+              conversations with Claude.ai (Anthropic) registered from different countries. The interesting fact
+              is that automation prevails in areas with low usage, so the more we use Claude, the more we ask it
+              to cooperate with us and not to let it do all the work. It's also important to note that
+              automation doesn't implicate that people are losing their job. Look also for differences across
+              different fields, for example "Computer and Mathematical" show a huge advantage for automation,
+              while "Healthcare" and "Legal" fields rely on augmentation workflows.
+            </p>
+            <p class="interaction-guide">Tap or hover with the mouse any nation to see augmentation and 
+              automation percentages and usage index. Information extracted from few data samples is
+              highlighted with a warning below.
+            </p>
+          </div>
+          <div id="map" class="chart" role="img" aria-label="placeholder"></div>
+          <p class="source-ref">Source dataset: <a href="https://huggingface.co/datasets/Anthropic/EconomicIndex">Hugging Face - Anthropic Economic Index, Claude.ai usage (June 2026)</a></p>
+        </article>
+
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
