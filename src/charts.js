@@ -900,6 +900,306 @@ function drawBoxplot(data) {
   }
 }
 
+// 09. Map: how people work with Claude, by country (Anthropic Economic Index, Claude.ai).
+// Colour = share of conversations in the AUTOMATION bucket (Claude does the task with little back-and-forth);
+// the rest is AUGMENTATION (person and Claude work on it together). Both always add up to 100%.
+// Data: data/automation_by_country.csv + data/world_countries.geojson, both made by prepare_map_data.py.
+// index.html needs <div id="map"></div>. The occupation menu goes in #map-controls (created above #map if missing).
+// Layout: the zoomable map (its own <svg>), then an <svg> with the legend and two ranked lists of countries
+// (most automation / most augmentation).
+// Zoom and pan: + / - buttons, double-click, drag, pinch on touch screens, Ctrl + scroll on desktop (plain
+// scrolling keeps scrolling the page). On touch screens a one-finger drag scrolls the page until the map is zoomed.
+// Projection: Equal Earth (equal-area, so colour areas are comparable and high latitudes are not inflated).
+
+const MAP_ALL = "All conversations";   // group name used by prepare_map_data.py for the overall figures
+const MAP_MID = "#f2efe8";             // colour at 50% (balanced); augmentation side = blue, automation side = gold
+const MAP_MAX_ZOOM = 12;               // maximum zoom factor
+const LOW_VOLUME_PCT = 0.05;           // below this share (%) of all Claude.ai conversations, the tooltip warns
+const MAP_SOURCE = "Data: Anthropic Economic Index, Claude.ai (CC-BY). Country shapes: Natural Earth.";
+let mapGroup = MAP_ALL;                // selected occupation group
+let mapView = { t: d3.zoomIdentity, width: 0 };   // zoom/pan is kept when the menu changes, reset when the width changes
+
+const worldShapes = d3.json("data/world_countries.geojson");
+worldShapes.catch(() => {});           // drawMap reports the error; this only avoids a duplicate console warning
+
+function parseMapRow(d) {
+  const num = v => (v === "" || v == null) ? NaN : +v;    // "" must not become 0
+  return {
+    month: d.month, geo: d.geo_id, group: d.group, auto: num(d.automation_pct),
+    coursework: num(d.coursework_pct), share: num(d.group_share_pct),
+    usage: num(d.usage_pct), index: num(d.usage_index)
+  };
+}
+
+// Occupation menu: built once, only its value is synced on redraws.
+function initMapControls(rows) {
+  const node = document.querySelector("#map");
+  if (!node) return;
+  let box = document.querySelector("#map-controls");
+  if (!box) {
+    box = document.createElement("div");
+    box.id = "map-controls";
+    node.parentNode.insertBefore(box, node);
+  }
+  if (!box.dataset.bound) {
+    box.dataset.bound = "1";
+    const counts = d3.rollup(rows.filter(r => r.geo !== "GLOBAL" && Number.isFinite(r.auto)), v => v.length, r => r.group);
+    const groups = [...counts.keys()].filter(g => g !== MAP_ALL).sort(d3.ascending);
+    const wrap = d3.select(box).append("label").attr("class", "glass-select");
+    wrap.append("i").attr("class", "glass-select-dot").style("background", palette.gold);
+    const select = wrap.append("select").attr("aria-label", "Occupation group");
+    [MAP_ALL, ...groups].forEach(g => select.append("option").attr("value", g)
+      .text(g === MAP_ALL ? g : `${g} (${counts.get(g)} countries)`));
+    select.on("change", function () {
+      mapGroup = this.value;
+      hideTooltip();
+      redrawers["#map"]();
+    });
+  }
+  box.querySelector("select").value = mapGroup;
+}
+
+function drawMap(rows) {
+  const node = document.querySelector("#map");
+  if (!node) { console.warn("Map: no element with id 'map' found in the page."); return; }
+  hideTooltip();
+  worldShapes.then(
+    shapes => renderMap(node, rows, shapes),
+    error => showLoadError("#map", "world_countries.geojson", error));
+}
+
+// Diagonal hatch used for countries without published data.
+function addHatch(defs, id) {
+  const hatch = defs.append("pattern").attr("id", id).attr("width", 6).attr("height", 6)
+    .attr("patternUnits", "userSpaceOnUse").attr("patternTransform", "rotate(45)");
+  hatch.append("rect").attr("width", 6).attr("height", 6).attr("fill", "#fbfcfd");
+  hatch.append("line").attr("x1", 0).attr("y1", 0).attr("x2", 0).attr("y2", 6)
+    .attr("stroke", "#c9d4de").attr("stroke-width", 1.5);
+}
+
+function renderMap(node, rows, shapes) {
+  const width = chartWidth(node);
+  const compact = width < COMPACT_BP;
+  const fmt2 = d3.format(".2f");
+
+  // ---- Data of the selected occupation group ----
+  const selected = rows.some(r => r.group === mapGroup) ? mapGroup : MAP_ALL;
+  const inGroup = rows.filter(r => r.group === selected && Number.isFinite(r.auto));
+  const cells = new Map(inGroup.filter(r => r.geo !== "GLOBAL").map(r => [r.geo, r]));
+  const worldRow = inGroup.find(r => r.geo === "GLOBAL");
+  const names = new Map(shapes.features.map(f => [f.properties.iso3, f.properties.name]));
+  const noShape = [...cells.keys()].filter(geo => !names.has(geo));
+  if (noShape.length) console.warn(`Map: no country shape for ${noShape.join(", ")} (they are not drawn).`);
+  const month = d3.timeParse("%Y-%m")(rows.length ? rows[0].month : "");
+
+  // ---- Colour: diverging around 50%, wide enough for the selected group ----
+  const values = [...cells.values()].map(r => r.auto);
+  const reach = Math.max(10, Math.ceil((d3.max(values, v => Math.abs(v - 50)) || 0) / 5) * 5);
+  const color = d3.scaleDiverging().domain([50 - reach, 50, 50 + reach]).clamp(true)
+    .interpolator(t => t < 0.5
+      ? d3.interpolateLab(palette.blue, MAP_MID)(t * 2)
+      : d3.interpolateLab(MAP_MID, palette.gold)((t - 0.5) * 2));
+
+  // ---- Tooltip text ----
+  const recordOf = geo => ({ name: names.get(geo) || geo, row: cells.get(geo) });
+  const tipOf = ({ name, row }) => {
+    if (!row) return `<strong>${name}</strong><br>No data published`;
+    let html = `<strong>${name}</strong><br>Automation ${formatPct(row.auto)}% · Augmentation ${formatPct(100 - row.auto)}%`;
+    if (selected !== MAP_ALL && Number.isFinite(row.share)) html += `<br>${formatPct(row.share)}% of conversations are in this group`;
+    if (Number.isFinite(row.index)) html += `<br>Usage index: ${fmt2(row.index)}`;
+    const volume = row.usage * (Number.isFinite(row.share) ? row.share : 100) / 100;
+    if (volume < LOW_VOLUME_PCT) html += "<br><em>Low volume: interpret with caution</em>";
+    return html;
+  };
+
+  // ---- Ranked lists ----
+  const sorted = [...cells.values()].sort((a, b) => a.auto - b.auto);
+  const listN = Math.min(8, Math.floor(sorted.length / 2));
+  const lists = [["Most automation", sorted.slice(-listN).reverse()], ["Most augmentation", sorted.slice(0, listN)]];
+  const ROW_H = 20, LIST_HEAD = 22, LIST_GAP = 10;
+  const listsH = lists.reduce((h, [, items]) => h + LIST_HEAD + items.length * ROW_H + LIST_GAP, 0);
+
+  // ---- Projection: Equal Earth fitted to the full width ----
+  const PAD = 2;
+  const projection = d3.geoEqualEarth().fitWidth(width - 2 * PAD, { type: "Sphere" });
+  const [tx, ty] = projection.translate();
+  projection.translate([tx + PAD, ty + PAD]);
+  const path = d3.geoPath(projection);
+  const mapH = Math.ceil(path.bounds({ type: "Sphere" })[1][1]) + PAD;
+
+  // =================== Map <svg> (zoomable) ===================
+  const viewport = makeSvg("#map", width, mapH, { top: 0, right: 0, bottom: 0, left: 0 });
+  // Whatever the page CSS says about svg overflow, nothing of the zoomed map may be drawn or clicked outside
+  // its own box (it would cover the legend and the lists): clip it, and force overflow hidden.
+  const svg = d3.select(viewport.node().ownerSVGElement)
+    .style("display", "block").style("overflow", "hidden", "important");
+  const mapDefs = svg.append("defs");
+  addHatch(mapDefs, "map-no-data");
+  mapDefs.append("clipPath").attr("id", "map-clip").append("rect").attr("width", width).attr("height", mapH);
+  viewport.attr("clip-path", "url(#map-clip)");     // a fixed (not zoomed) group, so the clip never moves
+  const layer = viewport.append("g");               // the group that is zoomed
+
+  // vector-effect keeps borders thin however far the map is zoomed.
+  layer.append("path").datum({ type: "Sphere" }).attr("d", path)
+    .attr("fill", "#eef3f7").attr("stroke", "#d5dee6").attr("stroke-width", 1)
+    .style("vector-effect", "non-scaling-stroke");
+
+  const countries = layer.append("g").selectAll("path").data(shapes.features).join("path")
+    .attr("d", path)
+    .attr("fill", f => cells.has(f.properties.iso3) ? color(cells.get(f.properties.iso3).auto) : "url(#map-no-data)")
+    .attr("stroke", "#fff").attr("stroke-width", 0.5).style("vector-effect", "non-scaling-stroke")
+    .on("pointerenter.hl", function () { d3.select(this).attr("stroke", palette.navy).attr("stroke-width", 1.2); })
+    .on("pointerleave.hl", function () { d3.select(this).attr("stroke", "#fff").attr("stroke-width", 0.5); });
+  addTooltip(countries, f => tipOf(recordOf(f.properties.iso3)));
+
+  // Tiny countries (Singapore, Malta, ...) get a dot so they can be seen and tapped. The dots live outside the
+  // zoomed group (they keep their size, and are clipped to the map like everything else) and disappear once zooming has made the country itself big enough.
+  const tinyArea = compact ? 12 : 25;
+  const tiny = shapes.features.filter(f => cells.has(f.properties.iso3))
+    .map(f => { const [x, y] = path.centroid(f); return { f, x, y, area: path.area(f) }; })
+    .filter(d => d.area < tinyArea && Number.isFinite(d.x) && Number.isFinite(d.y));
+  const dots = viewport.append("g").selectAll("circle").data(tiny).join("circle")
+    .attr("r", compact ? 3 : 4)
+    .attr("fill", d => color(cells.get(d.f.properties.iso3).auto))
+    .attr("stroke", palette.ink).attr("stroke-width", 0.8);
+  addTooltip(dots, d => tipOf(recordOf(d.f.properties.iso3)));
+
+  // ---- Zoom buttons (not part of the zoomed group) ----
+  const makeButton = (row, label, aria, w, onClick) => {
+    const b = svg.append("g").attr("class", "map-btn").attr("role", "button").attr("tabindex", 0)
+      .attr("aria-label", aria).style("cursor", "pointer")
+      .attr("transform", `translate(${width - w - 6},${6 + row * 32})`);
+    b.append("title").text(aria);
+    b.append("rect").attr("width", w).attr("height", 28).attr("rx", 6)
+      .attr("fill", "#fff").attr("fill-opacity", 0.92).attr("stroke", "#c9d4de");
+    b.append("text").attr("x", w / 2).attr("y", 19).attr("text-anchor", "middle")
+      .style("font-size", label.length > 1 ? "11px" : "17px").style("font-weight", 600)
+      .style("user-select", "none").attr("fill", palette.ink).text(label);
+    b.on("click", onClick).on("keydown", event => {
+      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onClick(); }
+    });
+    return b;
+  };
+
+  // ---- Zoom behaviour ----
+  let moving = false;                    // true while the user drags/pinches/scrolls the map
+  const zoom = d3.zoom()
+    .scaleExtent([1, MAP_MAX_ZOOM])
+    .extent([[0, 0], [width, mapH]])
+    .translateExtent([[0, 0], [width, mapH]])
+    // Ctrl + scroll (also a trackpad pinch) zooms; plain scrolling must keep scrolling the page.
+    .wheelDelta(event => -event.deltaY * (event.deltaMode === 1 ? 0.05 : event.deltaMode ? 1 : 0.002)
+      * (Math.abs(event.deltaY) < 40 ? 10 : 3))
+    .filter(event => {
+      if (event.target.closest && event.target.closest(".map-btn")) return false;
+      if (event.type === "wheel") return event.ctrlKey || event.metaKey;
+      return !event.ctrlKey && !event.button;
+    })
+    .on("zoom", event => {
+      const t = event.transform;
+      mapView.t = t;
+      layer.attr("transform", t);
+      dots.attr("cx", d => t.applyX(d.x)).attr("cy", d => t.applyY(d.y))
+        .style("display", d => d.area * t.k * t.k < tinyArea ? null : "none");
+      // One finger scrolls the page while the map is not zoomed; once zoomed, it pans the map.
+      svg.style("touch-action", t.k > 1.001 ? "none" : "pan-y");
+      zoomInButton.style("opacity", t.k >= MAP_MAX_ZOOM - 0.01 ? 0.4 : 1);
+      zoomOutButton.style("opacity", t.k <= 1.001 ? 0.4 : 1);
+      resetButton.style("display", t.k > 1.001 ? null : "none");
+      if (event.sourceEvent && !moving) {   // no tooltips while the map is being moved
+        moving = true;
+        countries.style("pointer-events", "none");
+        dots.style("pointer-events", "none");
+        hideTooltip();
+      }
+    })
+    .on("end", () => {
+      if (!moving) return;
+      moving = false;
+      countries.style("pointer-events", null);
+      dots.style("pointer-events", null);
+      setTimeout(hideTooltip, 0);           // a touch drag can end with a stray tap tooltip
+    });
+
+  const zoomBy = factor => svg.transition().duration(250).call(zoom.scaleBy, factor);
+  const zoomInButton = makeButton(0, "+", "Zoom in", 28, () => zoomBy(1.8));
+  const zoomOutButton = makeButton(1, "−", "Zoom out", 28, () => zoomBy(1 / 1.8));
+  const resetButton = makeButton(2, "Reset", "Reset zoom", 46,
+    () => svg.transition().duration(300).call(zoom.transform, d3.zoomIdentity));
+
+  svg.call(zoom);
+  const start = mapView.width === width ? mapView.t : d3.zoomIdentity;
+  mapView.width = width;
+  svg.call(zoom.transform, start);
+
+  // =================== Legend and ranked lists <svg> ===================
+  const HINT_H = 18, LEGEND_H = 80, INFO_PAD = 4;
+  const innerW = width - 2 * INFO_PAD;
+  const infoH = HINT_H + LEGEND_H + listsH;
+  const infoSvg = d3.select(node).append("svg").style("display", "block").style("overflow", "hidden", "important")
+    .attr("viewBox", `0 0 ${width} ${infoH}`).attr("width", "100%").attr("height", infoH);
+  const g = infoSvg.append("g").attr("transform", `translate(${INFO_PAD},0)`);
+
+  const defs = infoSvg.append("defs");
+  addHatch(defs, "map-no-data-key");
+  const gradient = defs.append("linearGradient").attr("id", "map-gradient");
+  d3.range(0, 1.01, 0.1).forEach(t => gradient.append("stop")
+    .attr("offset", `${Math.round(t * 100)}%`).attr("stop-color", color(50 - reach + 2 * reach * t)));
+
+  const small = sel => sel.style("font-size", "11px").attr("fill", palette.ink);
+  const touchScreen = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+  small(g.append("text").attr("x", innerW / 2).attr("y", 12).attr("text-anchor", "middle")
+    .text(touchScreen ? "Pinch or use + / − to zoom · drag to move" : "Zoom: + / −, double-click or Ctrl + scroll · drag to move"))
+    .attr("fill", palette.slate);
+
+  // ---- Legend: gradient bar, world value, "no data" key ----
+  const barW = Math.min(280, innerW - 20);
+  const lx = d3.scaleLinear().domain([50 - reach, 50 + reach]).range([0, barW]);
+  const lg = g.append("g").attr("transform", `translate(${(innerW - barW) / 2},${HINT_H + 18})`);
+  small(lg.append("text").attr("y", 0).text("More augmentation"));
+  small(lg.append("text").attr("x", barW).attr("y", 0).attr("text-anchor", "end").text("More automation"));
+  lg.append("rect").attr("y", 6).attr("width", barW).attr("height", 10).attr("rx", 2).attr("fill", "url(#map-gradient)");
+  if (worldRow) {
+    const wx = lx(Math.max(50 - reach, Math.min(50 + reach, worldRow.auto)));
+    lg.append("line").attr("x1", wx).attr("x2", wx).attr("y1", 3).attr("y2", 19)
+      .attr("stroke", palette.navy).attr("stroke-width", 2);
+  }
+  lg.append("g").attr("class", "axis").attr("transform", "translate(0,16)")
+    .call(d3.axisBottom(lx).tickValues([50 - reach, 50, 50 + reach]).tickSize(4).tickFormat(d => d + "%"))
+    .select(".domain").remove();
+  lg.append("rect").attr("y", 44).attr("width", 12).attr("height", 12).attr("fill", "url(#map-no-data-key)").attr("stroke", "#c9d4de");
+  small(lg.append("text").attr("x", 18).attr("y", 54).text("No data published"));
+  if (worldRow) small(lg.append("text").attr("x", barW).attr("y", 54).attr("text-anchor", "end")
+    .text(`Navy tick: world ${formatPct(worldRow.auto)}%`));
+
+  // ---- Ranked lists: bars start at 50% and go left (augmentation) or right (automation) ----
+  const labelW = 112, valueW = 34;
+  const lxList = d3.scaleLinear().domain([50 - reach, 50 + reach]).range([0, innerW - labelW - 2 * valueW]);
+  const origin = labelW + valueW;
+  const short = s => s.length > 20 ? s.slice(0, 19) + "…" : s;
+  let y = HINT_H + LEGEND_H;
+  lists.forEach(([title, items]) => {
+    g.append("text").attr("x", 0).attr("y", y + 12).style("font-size", "12px").style("font-weight", 600)
+      .attr("fill", palette.ink).text(title);
+    const first = y + LIST_HEAD;
+    g.append("line").attr("x1", origin + lxList(50)).attr("x2", origin + lxList(50))
+      .attr("y1", first - 4).attr("y2", first + items.length * ROW_H - 4)
+      .attr("stroke", palette.slate).attr("stroke-dasharray", "3 2");
+    const rowsG = g.selectAll(null).data(items).join("g")
+      .attr("transform", (r, i) => `translate(0,${first + i * ROW_H})`);
+    rowsG.append("text").attr("x", labelW).attr("y", 4).attr("text-anchor", "end")
+      .style("font-size", "11px").attr("fill", palette.ink).text(r => short(recordOf(r.geo).name));
+    rowsG.append("rect").attr("x", r => origin + Math.min(lxList(50), lxList(r.auto)))
+      .attr("y", -7).attr("height", 14).attr("rx", 2)
+      .attr("width", r => Math.abs(lxList(r.auto) - lxList(50))).attr("fill", r => color(r.auto));
+    rowsG.append("text").attr("y", 4).style("font-size", "11px").attr("fill", palette.ink)
+      .attr("x", r => origin + lxList(r.auto) + (r.auto >= 50 ? 4 : -4))
+      .attr("text-anchor", r => r.auto >= 50 ? "start" : "end").text(r => formatPct(r.auto) + "%");
+    addTooltip(rowsG, r => tipOf(recordOf(r.geo)));
+    y += LIST_HEAD + items.length * ROW_H + LIST_GAP;
+  });
+}
+
 // Each chart loads its own CSV, so a missing file only affects that chart.
 function showLoadError(selector, file, error) {
   console.error(`Could not draw the chart from data/${file}:`, error);
@@ -998,6 +1298,10 @@ loadChart("#salary-line-chart", "ai_job_dataset_clean.csv",
 loadChart("#boxplot", "category_exposure.csv",
   d => ({ category: d.category, aioe: +d.aioe }),
   drawBoxplot);
+
+// 09. Map: automation vs augmentation by country (with the occupation-group menu)
+loadChart("#map", "automation_by_country.csv", parseMapRow,
+  rows => { initMapControls(rows); drawMap(rows); });
 
 // Redraw the charts when the window width changes (rotation, split screen, desktop resize).
 // Height-only changes are ignored: mobile browsers fire them whenever the address bar
